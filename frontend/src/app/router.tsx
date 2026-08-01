@@ -2,6 +2,10 @@ import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react
 
 import { BirthPage } from '../features/birth/BirthPage'
 import { ChartResultPage } from '../features/birth/ChartResultPage'
+import { DiscoverPage } from '../features/discovery/DiscoverPage'
+import { ConversationPage } from '../features/conversation/ConversationPage'
+import { RelationshipReportPage } from '../features/reports/RelationshipReportPage'
+import { RevealPage } from '../features/reports/RevealPage'
 import { LandingPage } from '../features/landing/LandingPage'
 import { ProfilePreferencesPage } from '../features/profile/ProfilePreferencesPage'
 import { RouteScreen } from '../features/shared/RouteScreen'
@@ -11,11 +15,11 @@ export const appRoutes: RouteObject[] = [
   { path: '/onboarding/birth', element: <BirthPage /> },
   { path: '/onboarding/result', element: <ChartResultPage /> },
   { path: '/preferences', element: <ProfilePreferencesPage /> },
-  { path: '/discover', element: <RouteScreen title="今日推荐" /> },
+  { path: '/discover', element: <DiscoverPage /> },
   { path: '/matches/:matchId', element: <RouteScreen title="匿名匹配" /> },
-  { path: '/conversations/:conversationId', element: <RouteScreen title="默契聊天" /> },
-  { path: '/matches/:matchId/reveal', element: <RouteScreen title="身份揭晓" /> },
-  { path: '/matches/:matchId/report', element: <RouteScreen title="关系报告" /> },
+  { path: '/conversations/:conversationId', element: <ConversationPage /> },
+  { path: '/matches/:matchId/reveal', element: <RevealPage /> },
+  { path: '/matches/:matchId/report', element: <RelationshipReportPage /> },
 ]
 
 export function createAppRouter(initialEntries?: string[]) {

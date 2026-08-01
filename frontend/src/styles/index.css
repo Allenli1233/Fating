@@ -18,6 +18,46 @@
   --radius-control: 999px;
 }
 
+.discover-page { min-height: 100vh; padding: 28px 24px 64px; }
+.discover-header { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: .75rem; letter-spacing: .08em; }
+.brand-mark { color: var(--acid); font-weight: 800; letter-spacing: .18em; text-decoration: none; }
+.discover-intro { margin: 72px 0 28px; }
+.discover-intro h1 { margin: 8px 0 12px; font-size: clamp(2.4rem, 11vw, 4.2rem); line-height: .95; }
+.discover-intro p { max-width: 28rem; color: var(--muted); line-height: 1.7; }
+.recommendation-state { padding: 48px 20px; border: 1px solid var(--line); color: var(--muted); text-align: center; }
+.recommendation-card { position: relative; overflow: hidden; padding: 34px 24px 24px; border: 1px solid rgba(198,255,48,.24); background: rgba(13,15,13,.9); }
+.recommendation-card::before { position: absolute; inset: 0; content: ''; pointer-events: none; background: radial-gradient(circle at 50% 20%, rgba(198,255,48,.09), transparent 40%); }
+.anonymous-orbit { position: relative; display: grid; width: 112px; height: 112px; margin: 0 auto 24px; place-items: center; border: 1px solid rgba(198,255,48,.45); border-radius: 50%; box-shadow: 0 0 40px rgba(198,255,48,.12); }
+.anonymous-orbit::before, .anonymous-orbit::after { position: absolute; content: ''; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; }
+.anonymous-orbit::before { inset: -9px; }.anonymous-orbit::after { inset: 18px; }
+.anonymous-orbit span { color: var(--acid); font-family: serif; font-size: 2rem; }
+.recommendation-card__title { position: relative; display: grid; gap: 6px; text-align: center; }
+.recommendation-card__title span, .recommendation-card__title small { color: var(--muted); letter-spacing: .08em; }
+.recommendation-card__title strong { font-size: 2rem; font-weight: 500; }
+.keyword-row { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0; }
+.keyword-row span { padding: 7px 11px; border: 1px solid var(--line); color: var(--acid); font-size: .78rem; }
+.recommendation-reason { position: relative; color: #d6d9d0; line-height: 1.8; text-align: center; }
+.recommendation-card blockquote { position: relative; margin: 24px 0; padding: 18px; border-left: 2px solid var(--acid); background: rgba(255,255,255,.035); line-height: 1.7; }
+.recommendation-card blockquote span { display: block; margin-bottom: 6px; color: var(--muted); font-size: .72rem; letter-spacing: .1em; }
+.recommendation-actions { position: relative; display: grid; grid-template-columns: .7fr 1.3fr; gap: 10px; }
+.secondary-button { border: 1px solid var(--line); background: transparent; color: var(--text); }
+.secondary-button, .recommendation-actions .submit-button { min-height: 52px; }
+
+@media (min-width: 720px) {
+  .discover-page { width: min(100%, 620px); margin: 0 auto; padding-top: 44px; }
+}
+.chat-page { min-height: 100vh; display: grid; grid-template-rows: auto auto 1fr auto; }
+.chat-header { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; padding: 22px 20px 14px; border-bottom: 1px solid var(--line); }
+.chat-header a { color: var(--text); text-decoration: none; }.chat-header div { display: grid; gap: 3px; }.chat-header h1 { margin: 0; font-size: 1rem; }.chat-header div span, .chat-header > span { color: var(--muted); font-size: .72rem; }
+.reveal-progress { height: 2px; background: var(--line); }.reveal-progress span { display: block; height: 100%; background: var(--acid); transition: width .4s ease; }
+.chat-thread { display: flex; min-height: 0; flex-direction: column; gap: 12px; padding: 24px 20px; overflow-y: auto; }
+.chat-system { align-self: center; color: var(--muted); font-size: .72rem; }.icebreaker-card { margin-bottom: 12px; padding: 16px; border: 1px solid rgba(198,255,48,.2); color: #d9decf; line-height: 1.6; }.icebreaker-card span { display: block; color: var(--acid); font-size: .68rem; letter-spacing: .1em; }
+.bubble { max-width: 78%; margin: 0; padding: 12px 15px; line-height: 1.6; }.bubble--me { align-self: flex-end; background: var(--acid); color: #0a0c08; }.bubble--them { align-self: flex-start; border: 1px solid var(--line); background: #151713; }.typing { color: var(--muted); font-size: .75rem; }
+.unlock-banner { display: grid; gap: 12px; margin-top: 12px; padding: 20px; border: 1px solid var(--acid); text-align: center; }.unlock-banner a { padding: 12px; background: var(--acid); color: #0a0c08; font-weight: 700; text-decoration: none; }
+.chat-composer { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 14px 16px 20px; border-top: 1px solid var(--line); background: rgba(8,10,8,.96); }.chat-composer input { min-width: 0; padding: 14px; border: 1px solid var(--line); outline: none; background: #121411; color: var(--text); }.chat-composer button { padding: 0 18px; border: 0; background: var(--acid); color: #090b08; font-weight: 700; }
+@media (min-width: 720px) { .chat-page { width: min(100%, 620px); height: 100vh; margin: 0 auto; } }
+.reveal-page, .report-page { min-height: 100vh; padding: 64px 24px; text-align: center; }.reveal-page h1, .report-page h1 { margin: 12px auto 34px; font-size: clamp(2.2rem, 10vw, 4rem); line-height: 1.05; }.revealed-avatar { display: grid; width: 148px; height: 148px; margin: 0 auto 24px; place-items: center; border: 1px solid var(--acid); border-radius: 50%; box-shadow: 0 0 60px rgba(198,255,48,.16); }.revealed-avatar span { font-family: serif; font-size: 3rem; color: var(--acid); }.identity-card h2 { margin: 6px 0; font-size: 2rem; }.identity-card small, .identity-card p, .reveal-copy, .report-page header p { color: var(--muted); }.reveal-copy { max-width: 34rem; margin: 32px auto; line-height: 1.8; }.text-link { display: block; margin-top: 18px; color: var(--muted); }.report-page { text-align: left; }.report-page header { text-align: center; }.report-hero, .report-section { margin-top: 18px; padding: 28px 22px; border: 1px solid var(--line); background: rgba(16,18,15,.84); }.report-hero { text-align: center; }.report-hero small, .report-section > span { color: var(--acid); font-size: .72rem; letter-spacing: .12em; }.report-hero strong { display: block; margin: 8px 0 18px; font-size: 2rem; }.report-section h2 { margin: 12px 0; font-size: 1.4rem; }.report-section p { color: #c8ccbf; line-height: 1.8; }.report-home { display: flex; margin-top: 18px; align-items: center; justify-content: center; text-decoration: none; }@media (min-width:720px){.reveal-page,.report-page{width:min(100%,620px);margin:0 auto}}
+
 * {
   box-sizing: border-box;
 }

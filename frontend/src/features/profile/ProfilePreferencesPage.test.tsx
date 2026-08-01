@@ -40,7 +40,7 @@ describe('ProfilePreferencesPage', () => {
     await user.click(screen.getByRole('button', { name: '保存并查看推荐' }))
 
     expect(await screen.findByRole('heading', { name: '今日推荐' })).toBeInTheDocument()
-    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
     expect(fetchSpy.mock.calls[0]?.[0]).toBe('http://127.0.0.1:8000/api/profile/viewer-1')
   })
 })
