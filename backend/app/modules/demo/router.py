@@ -6,7 +6,9 @@ from app.core.config import settings
 from app.core.database import get_session
 from app.core.security import issue_token, require_admin
 from app.models.entities import (
+    AbuseReport,
     BaziProfile,
+    Block,
     CompletionReward,
     Consent,
     Conversation,
@@ -41,6 +43,8 @@ def reset_demo(
         CompletionReward,
         PointLedger,
         ProfileChangeAppeal,
+        AbuseReport,
+        Block,
         BaziProfile,
         User,
     ):
