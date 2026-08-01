@@ -5,6 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.entities import CompletionReward, PointLedger, ProfileChangeAppeal, User
+from app.modules.profile.completion import calculate_completion
+from app.modules.profile.schemas import ProfileSnapshot, ProfileUpdate
 
 
 @dataclass(frozen=True)
@@ -15,6 +17,31 @@ class Reward:
 
 MILESTONE_POINTS = {50: 5, 80: 10, 100: 20}
 ALLOWED_APPEAL_FIELDS = {"birth_date", "birth_time", "birth_city", "gender"}
+
+
+def update_user_profile(session: Session, user: User, payload: ProfileUpdate) -> int:
+    user.nickname = payload.nickname
+    user.age = payload.age
+    user.city = payload.city
+    user.avatar_key = payload.avatar_key
+    user.relationship_goal = payload.relationship_goal
+    user.relationship_mode = payload.relationship_mode
+    user.profile_tags = payload.interests
+    user.profile_visibility = payload.visibility
+    snapshot = ProfileSnapshot(
+        gender=user.gender,
+        nickname=user.nickname,
+        avatar_key=user.avatar_key,
+        age=user.age,
+        city=user.city,
+        relationship_goal=user.relationship_goal,
+        relationship_mode=user.relationship_mode,
+        interests=user.profile_tags,
+        visibility=user.profile_visibility,
+    )
+    completion = calculate_completion(snapshot).score
+    apply_milestone_rewards(session, user, completion)
+    return completion
 
 
 def apply_milestone_rewards(
