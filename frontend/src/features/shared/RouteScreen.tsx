@@ -4,8 +4,12 @@ interface RouteScreenProps {
 
 export function RouteScreen({ title }: RouteScreenProps) {
   return (
-    <main>
-      <h1>{title}</h1>
-    </main>
+    <AppShell>
+      <main className="route-screen">
+        <span className="route-screen__eyebrow">FATING · 五行有缘</span>
+        <h1>{title}</h1>
+      </main>
+    </AppShell>
   )
 }
+import { AppShell } from '../../components/AppShell'

@@ -3,6 +3,7 @@
 node_modules/
 dist/
 coverage/
+*.log
 __pycache__/
 .pytest_cache/
 *.py[cod]

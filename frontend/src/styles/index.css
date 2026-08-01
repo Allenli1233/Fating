@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #f5f6ee;
+  background: #090a0a;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --color-bg: #090a0a;
+  --color-surface: #111312;
+  --color-text: #f5f6ee;
+  --color-muted: #8c918b;
+  --color-accent: #c7f03b;
+  --color-violet: #8f78b4;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --radius-card: 1.35rem;
+  --radius-control: 999px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-bg);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+  background: var(--color-bg);
+}
+
+button,
+a {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+.app-shell {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 110%, rgba(199, 240, 59, 0.08), transparent 35%),
+    var(--color-bg);
+}
+
+.app-shell::before,
+.app-shell::after {
+  position: absolute;
+  content: "";
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 4rem 6rem rgba(255, 255, 255, 0.18), 19rem 4rem rgba(255, 255, 255, 0.22),
+    8rem 27rem rgba(255, 255, 255, 0.16), 22rem 35rem rgba(199, 240, 59, 0.18),
+    3rem 43rem rgba(255, 255, 255, 0.24), 17rem 49rem rgba(255, 255, 255, 0.14);
+}
+
+.app-shell::before {
+  top: 0;
+  left: 0;
+}
+
+.app-shell::after {
+  right: 3rem;
+  top: 12rem;
+  opacity: 0.7;
+  transform: scale(0.75);
+}
+
+.app-shell__glow {
+  position: absolute;
+  top: 16rem;
+  left: 50%;
+  width: 26rem;
+  height: 26rem;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(199, 240, 59, 0.055), transparent 68%);
+  pointer-events: none;
+}
+
+.app-shell__content {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 30rem);
+  min-height: 100dvh;
+  margin: 0 auto;
+}
+
+.landing-page {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.35rem max(1.4rem, env(safe-area-inset-bottom));
+}
+
+.landing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wordmark {
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.edition {
+  color: var(--color-muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+}
+
+.landing-hero {
+  padding-top: clamp(2.8rem, 7vh, 4.5rem);
+}
+
+.landing-kicker {
+  margin: 0 0 1.2rem;
+  color: var(--color-accent);
+  font-size: 0.67rem;
+  letter-spacing: 0.16em;
+}
+
+.landing-title {
+  display: flex;
+  margin: 0;
+  flex-direction: column;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(3.8rem, 18vw, 5.35rem);
+  font-weight: 900;
+  letter-spacing: -0.09em;
+  line-height: 0.78;
+}
+
+.landing-title__accent {
+  position: relative;
+  width: fit-content;
+}
+
+.landing-title__accent::after {
+  position: absolute;
+  right: -1.25rem;
+  bottom: 0.18rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 1.5rem rgba(199, 240, 59, 0.55);
+  content: "";
+}
+
+.landing-copy {
+  margin: 1.75rem 0 0;
+  color: #b7bbb4;
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+.element-orbit {
+  position: relative;
+  width: 10rem;
+  height: 10rem;
+  margin: 1rem auto 0;
+  border: 1px solid rgba(199, 240, 59, 0.13);
+  border-radius: 50%;
+}
+
+.element-orbit::before,
+.element-orbit::after {
+  position: absolute;
+  inset: 1.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 42% 58% 64% 36%;
+  content: "";
+  transform: rotate(32deg);
+}
+
+.element-orbit::after {
+  inset: 2.7rem;
+  border-color: rgba(199, 240, 59, 0.16);
+  transform: rotate(-18deg);
+}
+
+.element-orbit__core,
+.element {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: #afb4ad;
+  font-size: 0.65rem;
+}
+
+.element-orbit__core {
+  inset: 50% auto auto 50%;
+  width: 2.8rem;
+  height: 2.8rem;
+  color: var(--color-accent);
+  background: rgba(199, 240, 59, 0.06);
+  transform: translate(-50%, -50%);
+}
+
+.element {
+  width: 1.85rem;
+  height: 1.85rem;
+  background: #0d0f0e;
+}
+
+.element--1 { left: 50%; top: -0.9rem; transform: translateX(-50%); }
+.element--2 { right: -0.45rem; top: 30%; }
+.element--3 { right: 1.2rem; bottom: 0; }
+.element--4 { left: 1.2rem; bottom: 0; }
+.element--5 { left: -0.45rem; top: 30%; }
+
+.landing-footer {
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.landing-footer p {
+  margin: 0.75rem 0 0;
+  color: #646964;
+  font-size: 0.62rem;
+  text-align: center;
+}
+
+.primary-button {
+  display: flex;
+  min-height: 3.35rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  border-radius: var(--radius-control);
+  color: #111408;
+  background: var(--color-accent);
+  box-shadow: 0 0.8rem 2.4rem rgba(199, 240, 59, 0.1);
+  font-size: 0.88rem;
+  font-weight: 720;
+  text-decoration: none;
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.primary-button:hover {
+  background: #d3fa4f;
+  transform: translateY(-2px);
+}
+
+.primary-button:focus-visible {
+  outline: 3px solid rgba(245, 246, 238, 0.9);
+  outline-offset: 3px;
+}
+
+.primary-button__arrow {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.route-screen {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem 1.35rem;
+}
+
+.route-screen__eyebrow {
+  color: var(--color-accent);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+}
+
+.route-screen h1 {
+  margin: 0.8rem 0 0;
+  font-size: 2.4rem;
+  letter-spacing: -0.06em;
+}
+
+@media (min-width: 48rem) {
+  .app-shell__content {
+    border-inline: 1px solid rgba(255, 255, 255, 0.035);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,9 +1,10 @@
 import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react-router-dom'
 
+import { LandingPage } from '../features/landing/LandingPage'
 import { RouteScreen } from '../features/shared/RouteScreen'
 
 export const appRoutes: RouteObject[] = [
-  { path: '/', element: <RouteScreen title="FIND YOUR FATE" /> },
+  { path: '/', element: <LandingPage /> },
   { path: '/onboarding/birth', element: <RouteScreen title="出生信息" /> },
   { path: '/onboarding/result', element: <RouteScreen title="命盘结果" /> },
   { path: '/preferences', element: <RouteScreen title="关系模式" /> },
