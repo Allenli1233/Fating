@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_session
+from app.core.security import get_current_user
 from app.models.entities import BaziProfile, User
 from app.modules.bazi.schemas import BirthInput, ChartResult
 from app.modules.bazi.service import calculate_chart
@@ -12,15 +13,15 @@ router = APIRouter(prefix="/api/onboarding", tags=["onboarding"])
 
 @router.post("/birth-profile", response_model=ChartResult)
 def create_birth_profile(
-    payload: BirthInput, session: Session = Depends(get_session)
+    payload: BirthInput,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
 ) -> ChartResult:
-    user = session.get(User, payload.user_id)
-    if user is None:
-        raise HTTPException(status_code=404, detail="user not found")
-    chart = calculate_chart(payload)
-    profile = session.get(BaziProfile, payload.user_id)
+    # 身份由令牌决定：current_user 即当前用户，命盘归其名下，无需再按客户端自报的 user_id 查库
+    chart = calculate_chart(payload, current_user.id)
+    profile = session.get(BaziProfile, current_user.id)
     if profile is None:
-        profile = BaziProfile(user_id=payload.user_id)
+        profile = BaziProfile(user_id=current_user.id)
         session.add(profile)
     profile.birth_date = payload.birth_date.isoformat()
     profile.resolved_birth_time = chart.resolved_local_time.time().isoformat()

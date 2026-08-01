@@ -91,7 +91,9 @@ class Conversation(Base):
     user_a_continue: Mapped[bool] = mapped_column(Boolean, default=False)
     user_b_continue: Mapped[bool] = mapped_column(Boolean, default=False)
     bot_cursor: Mapped[int] = mapped_column(Integer, default=0)
-    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
 
 class Message(Base):
@@ -114,7 +116,9 @@ class Consent(Base):
     match_id: Mapped[str] = mapped_column(ForeignKey("matches.id"), index=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     decision: Mapped[str] = mapped_column(String(20), default="pending")
-    decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    decided_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
 
 class GeneratedReport(Base):

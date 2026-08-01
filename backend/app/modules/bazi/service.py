@@ -75,9 +75,10 @@ def _strength(day_element: str, counts: dict[str, int]) -> str:
     return "strong" if supportive >= 4 else "weak"
 
 
-def calculate_chart(data: BirthInput) -> ChartResult:
+def calculate_chart(data: BirthInput, user_id: str = "") -> ChartResult:
+    # user_id 仅用于「未知/模糊时辰」的确定性推算种子，身份来自令牌而非请求体
     resolved = resolve_birth_time(
-        data.user_id, data.birth_date, data.time_period, data.exact_time
+        user_id, data.birth_date, data.time_period, data.exact_time
     )
     local_dt = datetime.combine(data.birth_date, resolved.local_time)
     solar_dt = true_solar_datetime(local_dt, data.longitude)

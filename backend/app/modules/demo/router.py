@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_session
+from app.core.security import issue_token, require_admin
 from app.models.entities import (
     BaziProfile,
     CompletionReward,
@@ -24,7 +25,10 @@ router = APIRouter(prefix="/api/demo", tags=["demo"])
 
 
 @router.post("/reset")
-def reset_demo(session: Session = Depends(get_session)) -> dict[str, object]:
+def reset_demo(
+    session: Session = Depends(get_session),
+    _: None = Depends(require_admin),
+) -> dict[str, object]:
     if not settings.demo_mode:
         raise HTTPException(status_code=404, detail="demo mode is disabled")
     for model in (
@@ -62,6 +66,7 @@ def reset_demo(session: Session = Depends(get_session)) -> dict[str, object]:
     session.refresh(viewer)
     return {
         "user": {"id": viewer.id, "nickname": viewer.nickname},
+        "token": issue_token(viewer.id),
         "candidate_count": len(candidates),
     }
 

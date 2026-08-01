@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import engine
 from app.models.base import Base
+from app.modules.auth.router import router as auth_router
 from app.modules.bazi.router import router as bazi_router
 from app.modules.profile.router import router as profile_router
 from app.modules.matching.router import router as matching_router
@@ -28,6 +29,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(auth_router)
 app.include_router(bazi_router)
 app.include_router(profile_router)
 app.include_router(matching_router)

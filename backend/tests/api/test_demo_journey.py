@@ -1,6 +1,8 @@
-def birth_payload(user_id: str) -> dict[str, object]:
+"""端到端演示旅程：全部走令牌鉴权（身份由 Authorization 令牌决定，请求体/查询不再自报 id）。"""
+
+
+def birth_payload() -> dict[str, object]:
     return {
-        "user_id": user_id,
         "birth_date": "1998-04-16",
         "exact_time": "10:30:00",
         "time_period": "exact",
@@ -11,70 +13,61 @@ def birth_payload(user_id: str) -> dict[str, object]:
     }
 
 
-def test_complete_demo_journey(api_client):
-    reset = api_client.post("/api/demo/reset")
+def test_complete_demo_journey(api_client, admin_headers):
+    # 重置 demo 需管理员令牌，返回体验者用户及其会话令牌
+    reset = api_client.post("/api/demo/reset", headers=admin_headers)
     assert reset.status_code == 200
-    user = reset.json()["user"]
+    data = reset.json()
+    headers = {"Authorization": f"Bearer {data['token']}"}
 
     chart = api_client.post(
-        "/api/onboarding/birth-profile", json=birth_payload(user["id"])
+        "/api/onboarding/birth-profile", json=birth_payload(), headers=headers
     )
     assert chart.status_code == 200
     assert chart.json()["personality"]["name"]
 
-    recommendation = api_client.get(
-        "/api/recommendations/next", params={"user_id": user["id"]}
-    )
+    recommendation = api_client.get("/api/recommendations/next", headers=headers)
     assert recommendation.status_code == 200
     recommended = recommendation.json()
     assert "internal_match_score" not in recommended
 
     conversation = api_client.post(
-        f"/api/matches/{recommended['match_id']}/conversation"
+        f"/api/matches/{recommended['match_id']}/conversation", headers=headers
     ).json()
     for index in range(5):
         response = api_client.post(
             f"/api/conversations/{conversation['id']}/messages",
-            json={"sender_id": user["id"], "text": f"这是第{index + 1}条有效消息内容"},
+            json={"text": f"这是第{index + 1}条有效消息内容"},
+            headers=headers,
         )
         assert response.status_code == 200
         progress = response.json()
     assert progress["reveal_stage"] == "full_reveal"
     assert progress["unlocked_profile"]["nickname"]
 
+    # 发起合盘请求（本方同意），再由本方触发 demo 对方自动接受
     request_id = api_client.post(
-        f"/api/matches/{recommended['match_id']}/synastry-request",
-        json={"requester_id": user["id"]},
+        f"/api/matches/{recommended['match_id']}/synastry-request", headers=headers
     ).json()["request_id"]
     accepted = api_client.post(
-        f"/api/synastry-requests/{request_id}/demo-accept",
-        json={"user_id": recommended["candidate_id"]},
+        f"/api/synastry-requests/{request_id}/demo-accept", headers=headers
     )
     assert accepted.status_code == 200
 
     relationship_report = api_client.get(
-        f"/api/matches/{recommended['match_id']}/relationship-report",
-        params={"viewer_id": user["id"]},
+        f"/api/matches/{recommended['match_id']}/relationship-report", headers=headers
     )
     assert relationship_report.status_code == 200
     assert relationship_report.json()["content"]["relationship_type"]
 
-    locked = api_client.get(
-        "/api/reports/personal/career_report", params={"user_id": user["id"]}
-    )
+    locked = api_client.get("/api/reports/personal/career_report", headers=headers)
     assert locked.status_code == 402
     payment = api_client.post(
         "/api/demo-payments",
-        json={
-            "user_id": user["id"],
-            "report_type": "career_report",
-            "display_price_cents": 990,
-        },
+        json={"report_type": "career_report", "display_price_cents": 990},
+        headers=headers,
     )
     assert payment.json()["is_demo"] is True
-    unlocked = api_client.get(
-        "/api/reports/personal/career_report", params={"user_id": user["id"]}
-    )
+    unlocked = api_client.get("/api/reports/personal/career_report", headers=headers)
     assert unlocked.status_code == 200
     assert unlocked.json()["content"]["is_demo_unlock"] is True
-

@@ -9,7 +9,8 @@ class ConversationRead(BaseModel):
 
 
 class MessageCreate(BaseModel):
-    sender_id: str
+    # sender_id 已移除：发送者身份由令牌（current_user.id）决定，不能由客户端指定，
+    # 否则任何人都能冒充他人发消息（越权）。
     text: str = Field(min_length=1, max_length=1000)
 
 

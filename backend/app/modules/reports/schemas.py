@@ -10,16 +10,8 @@ class ReportPayload(BaseModel):
     content: dict[str, Any]
 
 
-class SynastryRequest(BaseModel):
-    requester_id: str
-
-
-class DemoAcceptRequest(BaseModel):
-    user_id: str
-
-
 class DemoPaymentRequest(BaseModel):
-    user_id: str
+    # user_id 已移除：付款人身份由会话令牌决定，不能由客户端指定。
     report_type: str
     display_price_cents: int
 
@@ -28,4 +20,3 @@ class DemoPaymentRead(BaseModel):
     payment_id: str
     status: str
     is_demo: bool
-

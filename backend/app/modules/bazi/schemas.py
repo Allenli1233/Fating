@@ -8,7 +8,7 @@ TimePeriod = Literal["exact", "morning", "afternoon", "unknown"]
 
 
 class BirthInput(BaseModel):
-    user_id: str
+    # 身份不再由客户端自报：user_id 字段已移除，命盘归属由令牌中的当前用户决定
     birth_date: date
     exact_time: time | None = None
     time_period: TimePeriod

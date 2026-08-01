@@ -73,7 +73,8 @@ def test_relationship_report_requires_both_consents(db_session):
 def test_demo_accept_unlocks_shared_relationship_report(db_session):
     user_a, user_b, match = make_match(db_session)
     request_synastry(db_session, match.id, user_a.id)
-    demo_accept_synastry(db_session, match.id, user_b.id)
+    # 新签名：调用方为真实成员 user_a，自动替 demo 对方 user_b 接受合盘。
+    demo_accept_synastry(db_session, match.id, user_a.id)
 
     report_a = relationship_report(db_session, match.id, user_a.id)
     report_b = relationship_report(db_session, match.id, user_b.id)

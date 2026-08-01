@@ -32,12 +32,16 @@ def reveal_stage(valid_count: int, demo_mode: bool, *, both_spoke: bool) -> str:
     return "anonymous"
 
 
-def create_conversation(session: Session, match_id: str) -> Conversation:
+def create_conversation(session: Session, match_id: str, requester_id: str) -> Conversation:
+    # 先取 match 并校验成员身份：只有该 match 的双方才能创建/获取会话。
+    match = session.get(Match, match_id)
+    if match is None:
+        raise ValueError("match not found")
+    if requester_id not in {match.user_a_id, match.user_b_id}:
+        raise PermissionError("requester is not part of this match")
     existing = session.scalar(select(Conversation).where(Conversation.match_id == match_id))
     if existing:
         return existing
-    if session.get(Match, match_id) is None:
-        raise ValueError("match not found")
     conversation = Conversation(match_id=match_id)
     session.add(conversation)
     session.commit()
@@ -137,5 +141,9 @@ def public_candidate_profile(
     match = session.get(Match, conversation.match_id)
     if match is None:
         raise ValueError("match not found")
+    # 修复 IDOR：此前只校验 reveal_stage=='full_reveal'，未校验 viewer 是否属于该 match，
+    # 导致任何人只要知道 conversation_id 就能读取已解锁的对方资料。补上成员校验。
+    if viewer_id not in {match.user_a_id, match.user_b_id}:
+        raise PermissionError("viewer is not part of this match")
     return _unlocked_profile(_candidate_for(session, match, viewer_id), "full_reveal") or {}
 

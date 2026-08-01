@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_session
+from app.core.security import get_current_user
+from app.models.entities import User
 from app.modules.reports.schemas import (
-    DemoAcceptRequest,
     DemoPaymentRead,
     DemoPaymentRequest,
     ReportPayload,
-    SynastryRequest,
 )
 from app.modules.reports.service import (
     ConsentRequired,
@@ -26,11 +26,12 @@ router = APIRouter(prefix="/api", tags=["reports"])
 @router.post("/matches/{match_id}/synastry-request")
 def create_synastry_request(
     match_id: str,
-    payload: SynastryRequest,
+    current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> dict[str, str]:
+    # 发起方身份取自令牌，不再由请求体自报。
     try:
-        request_id = request_synastry(session, match_id, payload.requester_id)
+        request_id = request_synastry(session, match_id, current_user.id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return {"request_id": request_id, "status": "pending_other_user"}
@@ -39,11 +40,14 @@ def create_synastry_request(
 @router.post("/synastry-requests/{request_id}/demo-accept")
 def accept_demo_synastry(
     request_id: str,
-    payload: DemoAcceptRequest,
+    current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> dict[str, str]:
+    # 调用方身份取自令牌；只有 match 成员能触发，且只替 demo 对方接受。
     try:
-        demo_accept_synastry(session, request_id, payload.user_id)
+        demo_accept_synastry(session, request_id, current_user.id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"status": "accepted"}
@@ -52,23 +56,29 @@ def accept_demo_synastry(
 @router.get("/matches/{match_id}/relationship-report", response_model=ReportPayload)
 def get_relationship_report(
     match_id: str,
-    viewer_id: str,
+    current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> ReportPayload:
+    # 查看者身份取自令牌，不再由查询参数自报。
     try:
-        return relationship_report(session, match_id, viewer_id)
+        return relationship_report(session, match_id, current_user.id)
     except ConsentRequired as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        # 非成员或 match 不存在 → 404（修 #10：此前会 500）。
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.post("/demo-payments", response_model=DemoPaymentRead)
 def make_demo_payment(
     payload: DemoPaymentRequest,
+    current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> DemoPaymentRead:
+    # 付款人身份取自令牌，不再由请求体自报。
     try:
         payment = create_demo_payment(
-            session, payload.user_id, payload.report_type, payload.display_price_cents
+            session, current_user.id, payload.report_type, payload.display_price_cents
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -78,11 +88,16 @@ def make_demo_payment(
 @router.get("/reports/personal/{report_type}", response_model=ReportPayload)
 def get_paid_report(
     report_type: str,
-    user_id: str,
+    current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> ReportPayload:
+    # 用户身份取自令牌，不再由查询参数自报。
     try:
-        return generate_report(report_type, {"user_id": user_id}, session=session)
+        return generate_report(
+            report_type, {"user_id": current_user.id}, session=session
+        )
     except LockedReport as exc:
         raise HTTPException(status_code=402, detail=str(exc)) from exc
-
+    except ValueError as exc:
+        # 未知 report_type 时 template_for 抛 ValueError（修 #11：此前会 500）。
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

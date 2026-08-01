@@ -6,6 +6,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     demo_mode: bool = True
     database_url: str = "sqlite:///./fating.db"
+    # 用于签名会话令牌的密钥。生产必须通过环境变量覆盖此开发默认值。
+    secret_key: str = "dev-insecure-secret-change-me"
+    # 保护破坏性/管理接口（如 demo 重置）。生产必须覆盖。
+    admin_token: str = "dev-admin-token"
     cors_origins: list[str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
