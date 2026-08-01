@@ -1,0 +1,19 @@
+# Render 蓝图：一键部署后端。前端用 Cloudflare Pages（见 DEPLOY.md）。
+services:
+  - type: web
+    name: fating-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false   # 部署时填 Neon/Supabase 连接串
+      - key: CORS_ORIGINS
+        sync: false   # 填前端 Pages 网址，如 ["https://fating.pages.dev"]
+      - key: DEMO_MODE
+        value: "true"

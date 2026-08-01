@@ -9,3 +9,7 @@ __pycache__/
 node_modules/
 dist/
 *.log
+# 设计参考原型（本地素材来源，不进部署仓库）
+fate-ui-demo/
+__MACOSX/
+.DS_Store
