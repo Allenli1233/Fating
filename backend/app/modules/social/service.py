@@ -15,7 +15,15 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.entities import AbuseReport, Block, Conversation, Match
+from app.models.entities import AbuseReport, Block, Conversation, Match, User
+
+
+def _require_user(session: Session, user_id: str) -> User:
+    """取目标用户,不存在抛 ValueError(上层转 404),避免外键写入异常变成 500。"""
+    user = session.get(User, user_id)
+    if user is None:
+        raise ValueError("target user not found")
+    return user
 
 
 def _load_member_match(session: Session, match_id: str, user_id: str) -> Match:
@@ -39,6 +47,7 @@ def end_match(session: Session, match_id: str, current_user_id: str) -> Match:
 
 def block_user(session: Session, blocker_id: str, blocked_id: str) -> Block:
     """拉黑用户。已存在则幂等返回原记录。"""
+    _require_user(session, blocked_id)
     existing = session.scalar(
         select(Block).where(
             Block.blocker_id == blocker_id,
@@ -58,6 +67,7 @@ def report_user(
     session: Session, reporter_id: str, reported_id: str, reason: str
 ) -> AbuseReport:
     """举报用户，落一条 AbuseReport。"""
+    _require_user(session, reported_id)
     report = AbuseReport(
         reporter_id=reporter_id,
         reported_id=reported_id,

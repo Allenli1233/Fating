@@ -47,7 +47,10 @@ def block_user_endpoint(
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> StatusResponse:
-    block_user(session, current_user.id, user_id)
+    try:
+        block_user(session, current_user.id, user_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
     return StatusResponse(status="blocked")
 
 
@@ -58,7 +61,10 @@ def report_user_endpoint(
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> StatusResponse:
-    report_user(session, current_user.id, user_id, payload.reason)
+    try:
+        report_user(session, current_user.id, user_id, payload.reason)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
     return StatusResponse(status="reported")
 
 
