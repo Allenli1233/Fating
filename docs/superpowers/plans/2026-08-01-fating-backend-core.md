@@ -6,7 +6,7 @@
 
 **Architecture:** 使用按业务能力拆分的 FastAPI 单体，每个模块包含 schemas、service 和 router；SQLAlchemy 负责持久化。排盘、匹配和消息有效性全部是确定性逻辑，LLM 仅位于可替换的内容服务之后，并由本地模板兜底。
 
-**Tech Stack:** Python 3.12、FastAPI、Pydantic v2、SQLAlchemy 2.x、Alembic、SQLite、pytest、httpx、sxtwl 2.x。
+**Tech Stack:** Python 3.12、FastAPI、Pydantic v2、SQLAlchemy 2.x、Alembic、SQLite、pytest、httpx、lunar-python 1.4.x。
 
 ## Global Constraints
 
@@ -85,7 +85,7 @@ Expected: FAIL because `app.main` does not exist.
 
 - [ ] **Step 3: Add project dependencies and minimal app**
 
-`pyproject.toml` must declare runtime dependencies `fastapi`, `uvicorn[standard]`, `pydantic-settings`, `sqlalchemy`, `alembic`, `sxtwl`; development dependencies `pytest`, `pytest-asyncio`, `httpx`.
+`pyproject.toml` must declare runtime dependencies `fastapi`, `uvicorn[standard]`, `pydantic-settings`, `sqlalchemy`, `alembic`, `lunar-python`; development dependencies `pytest`, `pytest-asyncio`, `httpx`.
 
 ```python
 from fastapi import FastAPI
@@ -222,7 +222,7 @@ minute_offset = int.from_bytes(digest[:4], 'big') % minute_range
 
 - [ ] **Step 4: Implement the Bazi adapter and 20 mappings**
 
-Wrap `sxtwl` in one service function. Return four pillars, day master, yin/yang and five-element counts. Implement simplified strength calculation as a versioned rule function and include `calculation_version='hackathon-v1'`. Put all 20 display names and safe baseline descriptions in `templates.py`.
+Wrap `lunar-python` in one service function. Return four pillars, day master, yin/yang and five-element counts. Implement simplified strength calculation as a versioned rule function and include `calculation_version='hackathon-v1'`. Put all 20 display names and safe baseline descriptions in `templates.py`.
 
 - [ ] **Step 5: Expose birth-profile API without public leakage**
 

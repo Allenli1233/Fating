@@ -23,7 +23,7 @@
 - SQLAlchemy 2.x。
 - 开发和演示默认 SQLite；数据模型保持可迁移到 PostgreSQL。
 - Alembic 管理数据库迁移。
-- `sxtwl` 作为排盘候选库；封装在独立适配器中，避免业务层直接依赖第三方 API。
+- `lunar-python` 作为排盘库；封装在独立适配器中，真太阳时在进入历法库前独立校正。
 - LLM 通过统一 `AIContentService` 接入，支持缓存、超时和模板降级。
 
 ### 2.2 前端
