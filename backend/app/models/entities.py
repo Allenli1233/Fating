@@ -65,6 +65,9 @@ class BaziProfile(Base):
 
 class Match(Base):
     __tablename__ = "matches"
+    __table_args__ = (
+        UniqueConstraint("user_a_id", "user_b_id", name="uq_match_pair"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     user_a_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)

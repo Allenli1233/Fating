@@ -160,6 +160,75 @@ def test_demo_accept_only_for_demo_other(env):
     assert resp.status_code == 422
 
 
+# --- accept：真实双向同意流（A 发起 → B 用自己令牌接受）---------------------
+
+def test_real_bidirectional_consent_unlocks_report(env):
+    """真人对真人：A 发起（接受自己一方）→ B 用自己令牌 accept → 双方齐全出报告。"""
+    client, session = env
+    user_a = make_user(session, nickname="real-a", is_demo=False)
+    user_b = make_user(session, nickname="real-b", is_demo=False)
+    match = make_match(session, user_a, user_b)
+
+    # A 发起合盘请求，接受自己一方。
+    resp = client.post(
+        f"/api/matches/{match.id}/synastry-request", headers=auth(user_a)
+    )
+    assert resp.status_code == 200
+
+    # 只有 A 接受时，报告仍应被拦（双方未齐全 → 403）。
+    pending = client.get(
+        f"/api/matches/{match.id}/relationship-report", headers=auth(user_a)
+    )
+    assert pending.status_code == 403
+
+    # B 用自己的令牌接受（真实对方接受，非 demo-accept）。
+    accepted = client.post(
+        f"/api/synastry-requests/{match.id}/accept", headers=auth(user_b)
+    )
+    assert accepted.status_code == 200
+    assert accepted.json()["status"] == "accepted"
+
+    # 双方均已接受 → 报告解锁，任一成员都能查看。
+    report = client.get(
+        f"/api/matches/{match.id}/relationship-report", headers=auth(user_b)
+    )
+    assert report.status_code == 200
+    assert report.json()["content"]["relationship_type"]
+
+
+def test_accept_rejects_non_member(env):
+    """非该 match 成员调用真实 accept → 403 越权。"""
+    client, session = env
+    user_a = make_user(session, nickname="real-a", is_demo=False)
+    user_b = make_user(session, nickname="real-b", is_demo=False)
+    outsider = make_user(session, nickname="outsider", is_demo=False)
+    match = make_match(session, user_a, user_b)
+
+    resp = client.post(
+        f"/api/synastry-requests/{match.id}/accept", headers=auth(outsider)
+    )
+    assert resp.status_code == 403
+
+
+def test_accept_missing_match_returns_404(env):
+    """match 不存在 → 404。"""
+    client, session = env
+    user = make_user(session, nickname="real", is_demo=False)
+
+    resp = client.post(
+        "/api/synastry-requests/nonexistent-match/accept", headers=auth(user)
+    )
+    assert resp.status_code == 404
+
+
+def test_accept_requires_token(env):
+    """无令牌调用真实 accept → 401。"""
+    client, _ = env
+    assert client.post(
+        "/api/synastry-requests/some-match/accept"
+    ).status_code == 401
+
+
 # --- get_relationship_report：非成员 → 404（修 #10）------------------------
 
 def test_relationship_report_non_member_returns_404(env):

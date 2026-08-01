@@ -19,10 +19,14 @@ def is_valid_message(previous_messages: list[str], current: str) -> bool:
 
 
 def reveal_stage(valid_count: int, demo_mode: bool, *, both_spoke: bool) -> str:
+    # valid_count 现在只统计 source=='user' 且通过校验的有效用户消息，机器人回复不计入。
     if not both_spoke:
         return "anonymous"
     if demo_mode:
-        return "full_reveal" if valid_count >= 10 else "anonymous"
+        # demo 模式为三分钟演示优化：由于现在只数用户有效消息（不含机器人回复），
+        # 把揭示门槛下调到「用户 6 条有效消息即 full_reveal」，让演示能在几分钟内完整走完。
+        return "full_reveal" if valid_count >= 6 else "anonymous"
+    # 生产分级解锁阈值保持 10/20/40（均以有效用户消息计）。
     if valid_count >= 40:
         return "full_reveal"
     if valid_count >= 20:
@@ -47,6 +51,34 @@ def create_conversation(session: Session, match_id: str, requester_id: str) -> C
     session.commit()
     session.refresh(conversation)
     return conversation
+
+
+def _both_spoke(
+    session: Session,
+    conversation_id: str,
+    match: Match,
+    sender_id: str,
+    demo_mode: bool,
+) -> bool:
+    """判断该会话是否双方都已至少发过 1 条有效用户消息。
+
+    只统计 source=='user' 且 is_valid 的消息（机器人回复的 source=='bot'，天然被排除）。
+    - 生产模式：user_a 和 user_b 各自都要有至少 1 条有效用户消息。
+    - demo 模式：对方是脚本机器人，视为对方始终已发言，因此 both_spoke 只取决于
+      本人（sender）是否已有有效用户消息。
+    """
+    speakers = set(
+        session.scalars(
+            select(Message.sender_id).where(
+                Message.conversation_id == conversation_id,
+                Message.source == "user",
+                Message.is_valid.is_(True),
+            )
+        )
+    )
+    if demo_mode:
+        return sender_id in speakers
+    return match.user_a_id in speakers and match.user_b_id in speakers
 
 
 def _candidate_for(session: Session, match: Match, sender_id: str) -> User:
@@ -115,9 +147,11 @@ def post_message(
             is_valid=True,
         )
     )
-    conversation.valid_message_count += 1
+    # 机器人回复不计入 valid_message_count：此前无条件 +1 会让刷屏也能推进解锁。
+    # 现在只有上面「source=='user' 且通过 is_valid 校验」的消息才 +1。
     conversation.bot_cursor = reply.next_cursor
-    stage = reveal_stage(conversation.valid_message_count, settings.demo_mode, both_spoke=True)
+    both_spoke = _both_spoke(session, conversation_id, match, sender_id, settings.demo_mode)
+    stage = reveal_stage(conversation.valid_message_count, settings.demo_mode, both_spoke=both_spoke)
     conversation.reveal_stage = stage
     match.reveal_stage = stage
     session.commit()

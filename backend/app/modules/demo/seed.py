@@ -6,11 +6,11 @@ from app.models.entities import BaziProfile, User
 
 DEMO_PROFILES = (
     ("林屿", 26, "male", "成都", "wood-forest", "friends", "gentle", ["徒步", "摄影", "咖啡"], "甲", "wood", "yang", "strong"),
-    ("南星", 24, "female", "长沙", "fire-spark", "love", "spark", ["电影", "现场音乐", "旅行"], "丁", "fire", "yin", "weak"),
-    ("迟山", 28, "male", "杭州", "earth-mountain", "partner", "resonance", ["露营", "做饭", "阅读"], "戊", "earth", "yang", "strong"),
-    ("白砚", 25, "female", "上海", "metal-moon", "sharing", "growth", ["设计", "展览", "爵士"], "辛", "metal", "yin", "weak"),
+    ("南星", 24, "female", "长沙", "fire-spark", "romance", "spark", ["电影", "现场音乐", "旅行"], "丁", "fire", "yin", "weak"),
+    ("迟山", 28, "male", "杭州", "earth-mountain", "emotional", "resonance", ["露营", "做饭", "阅读"], "戊", "earth", "yang", "strong"),
+    ("白砚", 25, "female", "上海", "metal-moon", "local", "growth", ["设计", "展览", "爵士"], "辛", "metal", "yin", "weak"),
     ("听澜", 27, "female", "武汉", "water-wave", "friends", "explore", ["游泳", "写作", "桌游"], "壬", "water", "yang", "strong"),
-    ("青禾", 23, "nonbinary", "南京", "wood-vine", "partner", "gentle", ["植物", "手作", "骑行"], "乙", "wood", "yin", "weak"),
+    ("青禾", 23, "nonbinary", "南京", "wood-vine", "romance", "gentle", ["植物", "手作", "骑行"], "乙", "wood", "yin", "weak"),
 )
 
 

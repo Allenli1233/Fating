@@ -12,6 +12,7 @@ from app.modules.reports.schemas import (
 from app.modules.reports.service import (
     ConsentRequired,
     LockedReport,
+    accept_synastry,
     create_demo_payment,
     demo_accept_synastry,
     generate_report,
@@ -35,6 +36,22 @@ def create_synastry_request(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return {"request_id": request_id, "status": "pending_other_user"}
+
+
+@router.post("/synastry-requests/{match_id}/accept")
+def accept_synastry_request(
+    match_id: str,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> dict[str, str]:
+    # 真实对方接受：调用方身份取自令牌，必须是 match 成员，只替自己接受合盘。
+    try:
+        accept_synastry(session, match_id, current_user.id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"status": "accepted"}
 
 
 @router.post("/synastry-requests/{request_id}/demo-accept")

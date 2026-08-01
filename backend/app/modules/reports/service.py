@@ -138,6 +138,28 @@ def request_synastry(session: Session, match_id: str, requester_id: str) -> str:
     return match_id
 
 
+def accept_synastry(session: Session, match_id: str, accepter_id: str) -> None:
+    # 真实双向同意：认证用户必须是该 match 成员，只把「自己」这一方的 consent 置 accepted。
+    # 与 demo_accept_synastry 的区别：后者替 demo 对方接受，本函数只替调用方本人接受。
+    match = session.get(Match, match_id)
+    if match is None:
+        raise ValueError("match not found")
+    if accepter_id not in {match.user_a_id, match.user_b_id}:
+        # 非该 match 成员 → 越权，交由路由映射为 403。
+        raise PermissionError("caller is not a member of this match")
+    consent = session.scalar(
+        select(Consent).where(
+            Consent.match_id == match_id, Consent.user_id == accepter_id
+        )
+    )
+    if consent is None:
+        consent = Consent(match_id=match_id, user_id=accepter_id)
+        session.add(consent)
+    consent.decision = "accepted"
+    consent.decided_at = utc_now()
+    session.commit()
+
+
 def demo_accept_synastry(session: Session, match_id: str, caller_id: str) -> None:
     # 新语义：认证调用方必须是该 match 成员，然后自动替「对方（demo 用户）」接受合盘。
     # 修复越权：此前直接用客户端自报的 user_id 去接受任意人的 consent。

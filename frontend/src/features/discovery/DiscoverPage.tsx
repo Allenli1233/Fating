@@ -62,44 +62,79 @@ export function DiscoverPage() {
 
   return (
     <AppShell>
-      <main className="discover-page">
-        <header className="discover-header">
+      <main className="recommendation-screen">
+        <header className="rec-topline">
           <Link className="brand-mark" to="/">FATING</Link>
-          <span>{recommendation?.remaining_daily_opportunities ?? '—'} 次今日机会</span>
+          <span className="rec-count">今日剩余 {recommendation?.remaining_daily_opportunities ?? '—'} 次</span>
         </header>
-        <section className="discover-intro">
+        <div className="rec-heading">
           <span className="section-kicker">DAILY RESONANCE · 今日共振</span>
           <h1>今日推荐</h1>
-          <p>先感受能量与对话，再决定是否认识真实的彼此。</p>
-        </section>
+        </div>
 
-        {busy && !recommendation && <div className="recommendation-state">正在寻找与你同频的人…</div>}
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {busy && !recommendation && <div className="screen-state">正在寻找与你同频的人…</div>}
+        {error && !recommendation && <p className="form-error" role="alert">{error}</p>}
+
         {recommendation && (
-          <article className="recommendation-card">
-            <div className="anonymous-orbit" aria-label="匿名头像"><span>未</span></div>
-            <div className="recommendation-card__title">
-              <span>匿名缘分 · {recommendation.candidate_day_master}</span>
-              <strong>{recommendation.directional_relation}</strong>
-              <small>{recommendation.relationship_type}</small>
+          <>
+            <div className="match-rings" aria-hidden="true">
+              <div className="person-ring me">
+                <div>
+                  <small>你</small>
+                  <strong>{recommendation.viewer_day_master}</strong>
+                </div>
+              </div>
+              <div className="ring-link">
+                <svg className="link-plant" viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M24 42V21" />
+                  <path d="M24 30c-6.8-.6-11.2-5-12.6-11.8C18.2 18.8 22.6 23 24 30Z" />
+                  <path d="M24 23c1-7.6 5.7-12.2 13.2-13.2C36.2 17.4 31.6 22 24 23Z" />
+                </svg>
+                <i className="link-line" />
+                <em>{recommendation.directional_relation}</em>
+              </div>
+              <div className="person-ring">
+                <div>
+                  <small>对方</small>
+                  <strong>{recommendation.candidate_day_master}</strong>
+                </div>
+              </div>
             </div>
-            <div className="keyword-row">
-              {recommendation.keywords.map((keyword) => <span key={keyword}>{keyword}</span>)}
+
+            <div className="match-copy">
+              <h2>
+                {recommendation.viewer_day_master} × {recommendation.candidate_day_master}
+                <em>{recommendation.relationship_type}</em>
+              </h2>
+              <p>{recommendation.reason}</p>
+              <div className="keywords">
+                {recommendation.keywords.map((keyword) => (
+                  <span className="pill" key={keyword}>{keyword}</span>
+                ))}
+              </div>
             </div>
-            <p className="recommendation-reason">{recommendation.reason}</p>
-            <blockquote>
-              <span>建议破冰问题</span>
-              “{recommendation.icebreaker}”
-            </blockquote>
-            <div className="recommendation-actions">
-              <button className="secondary-button" type="button" disabled={busy} onClick={() => void loadRecommendation()}>
+
+            <section className="conversation-spark" aria-label="今日破冰">
+              <div className="conversation-head">
+                <span>今日破冰</span>
+                <em>{recommendation.relationship_type}</em>
+              </div>
+              <p>{recommendation.icebreaker}</p>
+              <small>先从这句开始，比寒暄更容易聊出真实的彼此。</small>
+            </section>
+
+            {error && <p className="form-error" role="alert">{error}</p>}
+
+            <div className="match-actions">
+              <button className="action secondary" type="button" disabled={busy} onClick={() => void loadRecommendation()}>
                 换一个
               </button>
-              <button className="submit-button" type="button" disabled={busy} onClick={() => void handleStartConversation()}>
-                {busy ? '正在连接…' : '开始匿名聊天'} <span aria-hidden="true">→</span>
+              <button className="action" type="button" disabled={busy} onClick={() => void handleStartConversation()}>
+                {busy ? '正在连接…' : '开始匿名聊天'}
+                {!busy && <span className="action__arrow" aria-hidden="true">→</span>}
               </button>
             </div>
-          </article>
+          </>
         )}
       </main>
     </AppShell>

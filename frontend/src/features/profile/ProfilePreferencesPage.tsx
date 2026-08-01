@@ -1,9 +1,21 @@
 import { type FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
+import type { ReactNode } from 'react'
+
 import { AppShell } from '../../components/AppShell'
 import { ApiError } from '../../lib/api'
 import { updateProfile, type ProfileUpdatePayload } from './api'
+
+const heartIcon = (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
+)
+const userIcon = (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c.5-5 3.2-7 8-7s7.5 2 8 7" /></svg>
+)
+const sparkIcon = (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7L12 2Z" /></svg>
+)
 
 const interestOptions = ['电影', '徒步', '咖啡', '音乐', '阅读', '摄影', '旅行', '运动']
 const goalOptions: Array<{ value: ProfileUpdatePayload['relationship_goal']; label: string }> = [
@@ -15,13 +27,15 @@ const goalOptions: Array<{ value: ProfileUpdatePayload['relationship_goal']; lab
 const modeOptions: Array<{
   value: ProfileUpdatePayload['relationship_mode']
   label: string
+  element: string
+  icon: ReactNode
   description: string
 }> = [
-  { value: 'gentle', label: '温和滋养', description: '舒服陪伴，慢慢建立信任' },
-  { value: 'resonance', label: '同频共鸣', description: '价值观相近，容易彼此理解' },
-  { value: 'growth', label: '互相推动', description: '互补协作，一起成长' },
-  { value: 'spark', label: '火花碰撞', description: '有张力，也有新鲜感' },
-  { value: 'explore', label: '随缘探索', description: '保持开放，不预设答案' },
+  { value: 'gentle', label: '温和滋养', element: '生我', icon: heartIcon, description: '舒服陪伴，慢慢建立信任' },
+  { value: 'resonance', label: '同频共鸣', element: '同我', icon: userIcon, description: '价值观相近，容易彼此理解' },
+  { value: 'growth', label: '互相推动', element: '我生', icon: sparkIcon, description: '互补协作，一起成长' },
+  { value: 'spark', label: '火花碰撞', element: '克我', icon: sparkIcon, description: '有张力，也有新鲜感' },
+  { value: 'explore', label: '随缘探索', element: '我克', icon: heartIcon, description: '保持开放，不预设答案' },
 ]
 
 export function ProfilePreferencesPage() {
@@ -170,8 +184,11 @@ export function ProfilePreferencesPage() {
                     onChange={() => setMode(option.value)}
                   />
                   <span>
-                    <strong>{option.label}</strong>
-                    <small>{option.description}</small>
+                    <span className="mode-option__icon" aria-hidden="true">{option.icon}</span>
+                    <span className="mode-option__copy">
+                      <strong>{option.label}<em>{option.element}</em></strong>
+                      <small>{option.description}</small>
+                    </span>
                   </span>
                 </label>
               ))}

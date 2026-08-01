@@ -34,7 +34,9 @@ def test_complete_demo_journey(api_client, admin_headers):
     conversation = api_client.post(
         f"/api/matches/{recommended['match_id']}/conversation", headers=headers
     ).json()
-    for index in range(5):
+    # M2 揭示阈值改为「用户 6 条有效消息即 full_reveal」（机器人回复不计入）。
+    # 发满 6 条前应仍为 anonymous，发满第 6 条后才 full_reveal。
+    for index in range(6):
         response = api_client.post(
             f"/api/conversations/{conversation['id']}/messages",
             json={"text": f"这是第{index + 1}条有效消息内容"},
@@ -42,6 +44,10 @@ def test_complete_demo_journey(api_client, admin_headers):
         )
         assert response.status_code == 200
         progress = response.json()
+        assert progress["user_message_valid"] is True
+        assert progress["valid_message_count"] == index + 1
+        if index < 5:
+            assert progress["reveal_stage"] == "anonymous"
     assert progress["reveal_stage"] == "full_reveal"
     assert progress["unlocked_profile"]["nickname"]
 

@@ -20,12 +20,18 @@ def test_meaningful_content_is_valid():
 @pytest.mark.parametrize(
     ("count", "demo_mode", "both_spoke", "expected"),
     [
-        (9, True, True, "anonymous"),
+        # demo 模式：现在只数用户有效消息，用户 6 条即 full_reveal。
+        (5, True, True, "anonymous"),
+        (6, True, True, "full_reveal"),
         (10, True, True, "full_reveal"),
+        # 生产分级阈值保持 10/20/40。
+        (9, False, True, "anonymous"),
         (10, False, True, "nickname"),
         (20, False, True, "interests"),
         (40, False, True, "full_reveal"),
+        # both_spoke 为 False 时无论多少条都停在 anonymous。
         (40, False, False, "anonymous"),
+        (10, True, False, "anonymous"),
     ],
 )
 def test_reveal_stages(count, demo_mode, both_spoke, expected):

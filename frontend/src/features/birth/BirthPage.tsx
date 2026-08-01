@@ -14,6 +14,31 @@ const timeOptions: Array<{ value: TimePeriod; label: string; hint: string }> = [
   { value: 'unknown', label: '不清楚', hint: '系统稳定估算' },
 ]
 
+const CalendarIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="16" rx="3" />
+    <path d="M8 3v4m8-4v4M3 10h18" />
+  </svg>
+)
+const ClockIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+)
+const PinIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 21s7-5.1 7-12a7 7 0 1 0-14 0c0 6.9 7 12 7 12Z" />
+    <circle cx="12" cy="9" r="2.5" />
+  </svg>
+)
+const UserIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c.5-5 3.2-7 8-7s7.5 2 8 7" />
+  </svg>
+)
+
 export function BirthPage() {
   const navigate = useNavigate()
   const [birthDate, setBirthDate] = useState('')
@@ -68,7 +93,9 @@ export function BirthPage() {
       <main className="birth-page">
         <header className="flow-header">
           <Link className="back-link" to="/" aria-label="返回首页">
-            ←
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
           </Link>
           <div className="flow-progress" aria-label="步骤 1，共 3 步">
             <span className="flow-progress__active" />
@@ -85,15 +112,20 @@ export function BirthPage() {
         </section>
 
         <form className="birth-form" onSubmit={handleSubmit}>
-          <label className="form-field">
-            <span>出生日期</span>
-            <input
-              type="date"
-              value={birthDate}
-              max={new Date().toISOString().slice(0, 10)}
-              onChange={(event) => setBirthDate(event.target.value)}
-              required
-            />
+          <label className="field-card">
+            <span className="field-card__icon" aria-hidden="true">
+              <CalendarIcon />
+            </span>
+            <span className="field-card__body">
+              <span className="field-card__label">出生日期</span>
+              <input
+                type="date"
+                value={birthDate}
+                max={new Date().toISOString().slice(0, 10)}
+                onChange={(event) => setBirthDate(event.target.value)}
+                required
+              />
+            </span>
           </label>
 
           <fieldset className="form-fieldset">
@@ -118,25 +150,43 @@ export function BirthPage() {
           </fieldset>
 
           {timePeriod === 'exact' && (
-            <label className="form-field">
-              <span>出生时间</span>
-              <input type="time" value={exactTime} onChange={(event) => setExactTime(event.target.value)} required />
+            <label className="field-card">
+              <span className="field-card__icon" aria-hidden="true">
+                <ClockIcon />
+              </span>
+              <span className="field-card__body">
+                <span className="field-card__label">出生时间</span>
+                <input type="time" value={exactTime} onChange={(event) => setExactTime(event.target.value)} required />
+              </span>
             </label>
           )}
 
-          <label className="form-field">
-            <span>出生城市</span>
-            <select value={cityId} onChange={(event) => setCityId(event.target.value)}>
-              {cities.map((city) => (
-                <option key={city.id} value={city.id}>
-                  {city.name}
-                </option>
-              ))}
-            </select>
+          <label className="field-card">
+            <span className="field-card__icon" aria-hidden="true">
+              <PinIcon />
+            </span>
+            <span className="field-card__body">
+              <span className="field-card__label">出生城市</span>
+              <select aria-label="出生城市" value={cityId} onChange={(event) => setCityId(event.target.value)}>
+                {cities.map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {city.name}
+                  </option>
+                ))}
+              </select>
+            </span>
+            <span className="field-card__chev" aria-hidden="true">
+              ›
+            </span>
           </label>
 
           <fieldset className="form-fieldset gender-fieldset">
-            <legend>性别</legend>
+            <legend>
+              <span className="field-card__icon field-card__icon--inline" aria-hidden="true">
+                <UserIcon />
+              </span>
+              性别
+            </legend>
             <div className="gender-grid">
               {[
                 ['female', '女性'],
@@ -157,12 +207,17 @@ export function BirthPage() {
             </div>
           </fieldset>
 
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
 
           <button className="submit-button" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? '正在推演命盘…' : '生成你的命盘'}
+            {isSubmitting ? '正在推演命盘…' : '生成我的五行人格卡'}
             {!isSubmitting && <span aria-hidden="true">→</span>}
           </button>
+          <p className="birth-privacy">我们不会向其他用户公开你的出生信息</p>
         </form>
       </main>
     </AppShell>

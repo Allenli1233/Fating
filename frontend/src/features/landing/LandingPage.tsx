@@ -1,43 +1,44 @@
+import type { CSSProperties } from 'react'
+
 import { AppShell } from '../../components/AppShell'
 import { PrimaryButton } from '../../components/PrimaryButton'
-
-const elements = ['木', '火', '土', '金', '水']
+import handsBackground from '../../assets/home-background-hands.png'
 
 export function LandingPage() {
   return (
     <AppShell className="landing-shell">
-      <main className="landing-page">
+      <main
+        className="landing-page"
+        style={{ '--hands-bg': `url(${handsBackground})` } as CSSProperties}
+      >
+        <div className="landing-backdrop" aria-hidden="true" />
+
         <header className="landing-header">
-          <span className="wordmark">fating°</span>
-          <span className="edition">五行有缘</span>
+          <span className="wordmark">
+            fating<sup>+</sup>
+          </span>
         </header>
 
         <section className="landing-hero">
-          <p className="landing-kicker">基于五行关系的匿名相遇</p>
           <h1 className="landing-title" aria-label="FIND YOUR FATE">
             <span>FIND</span>
             <span>YOUR</span>
-            <span className="landing-title__accent">FATE</span>
+            <span className="landing-title__accent">
+              FATE
+              <svg className="landing-orbit" viewBox="0 0 240 120" aria-hidden="true">
+                <ellipse cx="120" cy="60" rx="112" ry="42" transform="rotate(-14 120 60)" />
+              </svg>
+            </span>
           </h1>
           <p className="landing-copy">
-            先读懂自己的能量，
+            用五行遇见合拍的你
             <br />
-            再遇见真正合拍的人。
+            探索属于你们的缘分
           </p>
         </section>
 
-        <div className="element-orbit" aria-hidden="true">
-          <div className="element-orbit__core">缘</div>
-          {elements.map((element, index) => (
-            <span key={element} className={`element element--${index + 1}`}>
-              {element}
-            </span>
-          ))}
-        </div>
-
         <footer className="landing-footer">
           <PrimaryButton to="/onboarding/birth">开始探索</PrimaryButton>
-          <p>出生信息仅用于命盘计算，不会展示给其他用户</p>
         </footer>
       </main>
     </AppShell>
