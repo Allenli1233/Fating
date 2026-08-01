@@ -12,6 +12,18 @@ from app.core.database import get_session
 from app.models.base import Base
 
 
+@pytest.fixture(autouse=True)
+def _disable_real_llm(monkeypatch: pytest.MonkeyPatch) -> None:
+    """全测试网络安全护栏：清空 OPENAI_API_KEY。
+
+    reports 的 generate_report 默认路径已改为走真实 generate_json（有 key 才调）。
+    .env 里 OPENAI_API_KEY 非空，若不清空，任何触发报告生成的测试都会尝试真实网络
+    请求（慢、不稳定、非确定）。清空后 generate_json 立即 raise RuntimeError("llm
+    disabled")，上层回退模板，零网络请求。需要模拟「LLM 有返回」的用例请显式传入假
+    llm_generate。"""
+    monkeypatch.setattr(settings, "openai_api_key", "")
+
+
 @pytest.fixture
 def client() -> Iterator[TestClient]:
     with TestClient(app) as test_client:

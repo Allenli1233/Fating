@@ -112,6 +112,9 @@ export function ChartResultPage() {
               →
             </span>
           </Link>
+          <Link className="text-link chart-report-link" to="/report/personal">
+            查看完整五行报告 →
+          </Link>
         </div>
       </main>
     </AppShell>

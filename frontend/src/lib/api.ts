@@ -1,4 +1,17 @@
-const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000'
+// 生产后端（Render）。部署到非本地域名时默认用它，
+// 这样即使构建时未设 VITE_API_BASE_URL，线上前端也能连通后端。
+const PROD_API_BASE_URL = 'https://fating-api.onrender.com'
+const LOCAL_API_BASE_URL = 'http://127.0.0.1:8000'
+
+function defaultApiBase(): string {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname
+    if (host && host !== 'localhost' && host !== '127.0.0.1') {
+      return PROD_API_BASE_URL
+    }
+  }
+  return LOCAL_API_BASE_URL
+}
 
 export class ApiError extends Error {
   constructor(
@@ -12,7 +25,7 @@ export class ApiError extends Error {
 }
 
 function apiUrl(path: string) {
-  const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
+  const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL || defaultApiBase()
   return `${configuredBaseUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`
 }
 

@@ -33,6 +33,8 @@ class PersonalityProfile(BaseModel):
     code: str
     name: str
     summary: str
+    relationship_energy: str
+    communication_tip: str
 
 
 class ChartResult(BaseModel):

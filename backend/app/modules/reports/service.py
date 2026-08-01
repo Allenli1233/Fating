@@ -6,6 +6,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.llm import generate_json
 from app.models.entities import Consent, DemoPayment, GeneratedReport, Match, User, utc_now
 from app.modules.reports.schemas import ReportPayload
 from app.modules.reports.templates import template_for
@@ -80,18 +81,24 @@ def generate_report(
                 content=cached.content,
             )
 
+    # 默认走真实 LLM（generate_json）：无 key/网络错误/超时/JSON 解析失败/命中违禁词
+    # 时一律回退模板。无 key 时 generate_json 会立即 raise RuntimeError("llm disabled")，
+    # 不会发起任何网络请求，因此测试环境（无 key）天然走模板。
+    if llm_generate is None:
+        llm_generate = generate_json
+
     source = "template"
     content: dict[str, Any]
-    if llm_generate is not None:
-        try:
-            candidate = llm_generate(task_type, facts)
-            if not isinstance(candidate, dict) or not _is_safe(candidate):
-                raise ValueError("unsafe or malformed model output")
-            content = candidate
-            source = "llm"
-        except (TimeoutError, ValueError, TypeError):
-            content = template_for(task_type, facts)
-    else:
+    try:
+        candidate = llm_generate(task_type, facts)
+        if not isinstance(candidate, dict) or not _is_safe(candidate):
+            raise ValueError("unsafe or malformed model output")
+        content = candidate
+        source = "llm"
+    except Exception:
+        # 任何模型侧失败（含 RuntimeError("llm disabled")、网络/超时/解析、违禁词）
+        # 都回退模板。注意：template_for 对未知 task_type 会抛 ValueError；该异常在
+        # 本 except 内触发、不被再次捕获，会正常向上传播，交由路由映射为 404。
         content = template_for(task_type, facts)
 
     for fact_key in ("personality_name", "relationship_type", "keywords"):
@@ -118,6 +125,22 @@ def generate_report(
         source=stored.source,
         content=stored.content,
     )
+
+
+def personal_free_report(session: Session, user: User) -> ReportPayload:
+    # 免费个人性格报告（#17）：取当前用户的命盘，组装 facts 后走 personality_report。
+    # facts 纳入 chart_version=calculation_version（#43），命盘重算后 chart_version 变化，
+    # 缓存 input_hash 随之改变，旧缓存自然失效、生成新报告。
+    profile = user.bazi_profile
+    if profile is None:
+        raise ValueError("bazi profile not found")
+    facts = {
+        "day_master": profile.day_master,
+        "day_element": profile.day_element,
+        "strength_type": profile.strength_type,
+        "chart_version": profile.calculation_version,
+    }
+    return generate_report("personality_report", facts, session=session)
 
 
 def request_synastry(session: Session, match_id: str, requester_id: str) -> str:

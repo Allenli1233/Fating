@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AppShell } from '../../components/AppShell'
+import { SafetyMenu } from '../moderation/SafetyMenu'
 import { sendMessage } from './api'
 
 type ChatMessage = { from: 'me' | 'them'; text: string }
@@ -65,6 +66,8 @@ export function ConversationPage() {
           </div>
           <p>{progressHint}</p>
         </div>
+
+        <SafetyMenu matchId={String(stored.match_id || recommendation.match_id || '')} otherUserId={String(recommendation.candidate_id || '')} />
 
         <div className="chat-messages" ref={threadRef} aria-live="polite">
           <div className="chat-day">今天</div>

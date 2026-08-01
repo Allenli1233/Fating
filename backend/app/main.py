@@ -13,6 +13,8 @@ from app.modules.matching.router import router as matching_router
 from app.modules.conversation.router import router as conversation_router
 from app.modules.reports.router import router as reports_router
 from app.modules.demo.router import router as demo_router
+from app.modules.points.router import router as points_router
+from app.modules.social.router import router as social_router
 
 
 @asynccontextmanager
@@ -36,6 +38,8 @@ app.include_router(matching_router)
 app.include_router(conversation_router)
 app.include_router(reports_router)
 app.include_router(demo_router)
+app.include_router(points_router)
+app.include_router(social_router)
 
 
 @app.get("/health")
