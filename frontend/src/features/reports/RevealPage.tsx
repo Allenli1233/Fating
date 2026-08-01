@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AppShell } from '../../components/AppShell'
 import { TOKEN_STORAGE_KEY } from '../../lib/api'
+import { continueMatch } from '../moderation/api'
+import { SafetyMenu } from '../moderation/SafetyMenu'
 import { acceptDemoSynastry, requestSynastry } from './api'
 
 export function RevealPage() {
@@ -10,6 +12,16 @@ export function RevealPage() {
   const recommendation = JSON.parse(sessionStorage.getItem('fating:recommendation') || '{}')
   const conversation = JSON.parse(sessionStorage.getItem('fating:conversation') || '{}')
   const [busy, setBusy] = useState(false); const [error, setError] = useState('')
+  const [continuing, setContinuing] = useState(false); const [continued, setContinued] = useState(false)
+
+  async function keepInTouch() {
+    if (!sessionStorage.getItem(TOKEN_STORAGE_KEY)) return
+    setContinuing(true); setError('')
+    try {
+      await continueMatch(matchId)
+      setContinued(true)
+    } catch { setError('继续认识失败，请重试') } finally { setContinuing(false) }
+  }
 
   async function createReport() {
     // 发起方身份由令牌决定；仅校验会话是否仍有效
@@ -79,7 +91,11 @@ export function RevealPage() {
           <button className="action" type="button" disabled={busy} onClick={() => void createReport()}>
             {busy ? '正在获得对方同意…' : '双方同意，生成合盘报告'}
           </button>
+          <button className="action secondary" type="button" disabled={continuing || continued} onClick={() => void keepInTouch()}>
+            {continued ? '已加入联系人' : continuing ? '正在添加…' : '继续认识，加为联系人'}
+          </button>
           <Link className="text-link" to={`/conversations/${conversation.id || ''}`}>继续聊天</Link>
+          <SafetyMenu matchId={matchId} otherUserId={String(recommendation.candidate_id || '')} />
         </div>
       </main>
     </AppShell>

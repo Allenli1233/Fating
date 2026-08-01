@@ -173,6 +173,28 @@ class DemoPayment(Base):
     is_demo: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
+class Block(Base):
+    __tablename__ = "blocks"
+    __table_args__ = (
+        UniqueConstraint("blocker_id", "blocked_id", name="uq_block_pair"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    blocker_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    blocked_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class AbuseReport(Base):
+    __tablename__ = "abuse_reports"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    reporter_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    reported_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    reason: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
 class ProfileChangeAppeal(Base):
     __tablename__ = "profile_change_appeals"
 

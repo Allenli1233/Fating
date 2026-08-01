@@ -16,6 +16,7 @@ from app.modules.reports.service import (
     create_demo_payment,
     demo_accept_synastry,
     generate_report,
+    personal_free_report,
     relationship_report,
     request_synastry,
 )
@@ -100,6 +101,21 @@ def make_demo_payment(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return DemoPaymentRead(payment_id=payment.id, status=payment.status, is_demo=True)
+
+
+@router.get("/reports/personal/free", response_model=ReportPayload)
+def get_personal_free_report(
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> ReportPayload:
+    # 免费个人报告（#17）：身份取自令牌，取该用户命盘生成 personality_report。
+    # 注意：本路由必须注册在 /reports/personal/{report_type} 之前，
+    # 否则 "free" 会被当作 report_type 落入付费分支。
+    try:
+        return personal_free_report(session, current_user)
+    except ValueError as exc:
+        # 用户尚无命盘 → 404。
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.get("/reports/personal/{report_type}", response_model=ReportPayload)

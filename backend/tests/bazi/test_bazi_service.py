@@ -35,6 +35,34 @@ def test_personality_mapping(day_master, strength, expected):
     assert personality_for(day_master, strength).name == expected
 
 
+DAY_MASTERS = list("甲乙丙丁戊己庚辛壬癸")
+
+
+@pytest.mark.parametrize("day_master", DAY_MASTERS)
+def test_same_day_master_strong_weak_summary_differ(day_master):
+    """同一日主的身强 / 身弱应给出不同的 summary，不再按 5 元素共用一句。"""
+    strong = personality_for(day_master, "strong")
+    weak = personality_for(day_master, "weak")
+
+    assert strong.summary != weak.summary
+
+
+@pytest.mark.parametrize("day_master", DAY_MASTERS)
+@pytest.mark.parametrize("strength", ["strong", "weak"])
+def test_personality_new_fields_non_empty(day_master, strength):
+    """20 型每一型的性格倾向、关系能量、沟通注意事项均非空。"""
+    profile = personality_for(day_master, strength)
+
+    assert profile.summary
+    assert profile.relationship_energy
+    assert profile.communication_tip
+
+
+def test_same_element_different_day_master_summary_differ():
+    """同为「木」元素的甲、乙不再共用同一句 summary。"""
+    assert personality_for("甲", "strong").summary != personality_for("乙", "strong").summary
+
+
 def test_chart_returns_four_pillars_and_version():
     result = calculate_chart(
         BirthInput(
