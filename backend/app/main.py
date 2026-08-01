@@ -2,10 +2,12 @@ from fastapi import FastAPI
 
 from app.core.config import settings
 from app.modules.bazi.router import router as bazi_router
+from app.modules.profile.router import router as profile_router
 
 
 app = FastAPI(title="Fating API", version="0.1.0")
 app.include_router(bazi_router)
+app.include_router(profile_router)
 
 
 @app.get("/health")
