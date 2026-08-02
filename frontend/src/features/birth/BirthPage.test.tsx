@@ -46,7 +46,8 @@ describe('BirthPage', () => {
 
     fireEvent.change(screen.getByLabelText('出生日期'), { target: { value: '1998-04-16' } })
     fireEvent.change(screen.getByLabelText('出生时间'), { target: { value: '14:30' } })
-    await user.selectOptions(screen.getByLabelText('出生城市'), 'beijing')
+    await user.click(screen.getByRole('button', { name: '出生城市' }))
+    await user.click(screen.getByRole('option', { name: '北京市' }))
     await user.click(screen.getByRole('radio', { name: '女' }))
     await user.click(screen.getByRole('button', { name: '生成我的五行人格卡' }))
 

@@ -5,6 +5,15 @@ import { AppShell } from '../../components/AppShell'
 import { ApiError, TOKEN_STORAGE_KEY } from '../../lib/api'
 import { getNextRecommendation, startConversation, type Recommendation } from './api'
 
+// 五行方向关系的简短中文标注（连接线上显示，避免露出内部枚举值如 generate_me）
+const RELATION_SHORT: Record<string, string> = {
+  same: '同频',
+  i_generate: '你滋养TA',
+  generate_me: 'TA滋养你',
+  i_control: '你推动TA',
+  control_me: 'TA激发你',
+}
+
 export function DiscoverPage() {
   const navigate = useNavigate()
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null)
@@ -91,7 +100,7 @@ export function DiscoverPage() {
                   <path d="M24 23c1-7.6 5.7-12.2 13.2-13.2C36.2 17.4 31.6 22 24 23Z" />
                 </svg>
                 <i className="link-line" />
-                <em>{recommendation.directional_relation}</em>
+                <em>{RELATION_SHORT[recommendation.directional_relation] ?? recommendation.relationship_type}</em>
               </div>
               <div className="person-ring">
                 <div>

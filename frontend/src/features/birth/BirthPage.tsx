@@ -2,10 +2,13 @@ import { type FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { AppShell } from '../../components/AppShell'
+import { CityPicker } from '../../components/CityPicker'
 import { ApiError, TOKEN_STORAGE_KEY } from '../../lib/api'
 import { createBirthProfile, createGuestSession } from './api'
 import { cities } from './cities'
 import type { TimePeriod } from './types'
+
+const cityOptions = cities.map((city) => ({ value: city.id, label: city.name }))
 
 const timeOptions: Array<{ value: TimePeriod; label: string; hint: string }> = [
   { value: 'exact', label: '准确时间', hint: '知道具体几点' },
@@ -24,12 +27,6 @@ const ClockIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="9" />
     <path d="M12 7v5l3 2" />
-  </svg>
-)
-const PinIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 21s7-5.1 7-12a7 7 0 1 0-14 0c0 6.9 7 12 7 12Z" />
-    <circle cx="12" cy="9" r="2.5" />
   </svg>
 )
 const UserIcon = () => (
@@ -79,6 +76,8 @@ export function BirthPage() {
         longitude: city.longitude,
         gender,
       })
+      // 保存出生日期，供后续"关系偏好"页自动推算年龄，避免重复填写
+      sessionStorage.setItem('fating:birth-date', birthDate)
       sessionStorage.setItem('fating:chart', JSON.stringify(chart))
       navigate('/onboarding/result')
     } catch (caught) {
@@ -161,24 +160,7 @@ export function BirthPage() {
             </label>
           )}
 
-          <label className="field-card">
-            <span className="field-card__icon" aria-hidden="true">
-              <PinIcon />
-            </span>
-            <span className="field-card__body">
-              <span className="field-card__label">出生城市</span>
-              <select aria-label="出生城市" value={cityId} onChange={(event) => setCityId(event.target.value)}>
-                {cities.map((city) => (
-                  <option key={city.id} value={city.id}>
-                    {city.name}
-                  </option>
-                ))}
-              </select>
-            </span>
-            <span className="field-card__chev" aria-hidden="true">
-              ›
-            </span>
-          </label>
+          <CityPicker label="出生城市" value={cityId} options={cityOptions} onChange={setCityId} />
 
           <fieldset className="form-fieldset gender-fieldset">
             <legend>
