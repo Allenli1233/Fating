@@ -189,9 +189,8 @@ export function BirthPage() {
             </legend>
             <div className="gender-grid">
               {[
-                ['female', '女性'],
-                ['male', '男性'],
-                ['other', '其他'],
+                ['female', '女'],
+                ['male', '男'],
               ].map(([value, label]) => (
                 <label className="gender-option" key={value}>
                   <input
