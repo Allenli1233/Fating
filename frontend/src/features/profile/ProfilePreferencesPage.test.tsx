@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RouterProvider } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -31,8 +31,8 @@ describe('ProfilePreferencesPage', () => {
 
     await user.clear(screen.getByLabelText('昵称'))
     await user.type(screen.getByLabelText('昵称'), '星野')
-    fireEvent.change(screen.getByLabelText('年龄'), { target: { value: '27' } })
-    await user.selectOptions(screen.getByLabelText('所在城市'), '上海市')
+    await user.click(screen.getByRole('button', { name: '所在城市' }))
+    await user.click(screen.getByRole('option', { name: '上海市' }))
     await user.click(screen.getByRole('checkbox', { name: '电影' }))
     await user.click(screen.getByRole('checkbox', { name: '徒步' }))
     await user.click(screen.getByRole('checkbox', { name: '咖啡' }))

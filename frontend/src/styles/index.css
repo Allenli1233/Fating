@@ -478,6 +478,121 @@ a {
   line-height: 1;
 }
 
+/* ---------- City picker (searchable) ---------- */
+.city-picker {
+  position: relative;
+}
+
+.city-picker__trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms var(--ease-out);
+}
+
+.city-picker__trigger:hover,
+.city-picker[aria-expanded="true"] .city-picker__trigger,
+.city-picker__trigger[aria-expanded="true"] {
+  border-color: rgba(200, 241, 44, 0.55);
+}
+
+.city-picker__body {
+  display: grid;
+  flex: 1;
+  gap: 0.2rem;
+}
+
+.city-picker__label {
+  color: #939b9e;
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.city-picker__value {
+  font-size: 1rem;
+  font-weight: 640;
+}
+
+.city-picker__chev {
+  color: #879093;
+  font-size: 1rem;
+}
+
+.city-picker__panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #0d171b;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+}
+
+.city-picker__search {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.city-picker__search:focus {
+  border-color: rgba(200, 241, 44, 0.55);
+}
+
+.city-picker__list {
+  max-height: 14rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.city-picker__option {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.city-picker__option:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.city-picker__option.is-active {
+  color: var(--ink);
+  background: var(--color-accent);
+  font-weight: 640;
+}
+
+.city-picker__empty {
+  padding: 0.9rem 0.85rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .form-fieldset {
   display: grid;
   gap: 0.6rem;
@@ -834,6 +949,12 @@ a {
 }
 
 .form-field select { cursor: pointer; }
+
+.profile-age__value {
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 640;
+}
 
 .form-fieldset legend small {
   margin-left: 0.35rem;

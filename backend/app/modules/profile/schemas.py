@@ -50,7 +50,7 @@ class ProfileUpdate(BaseModel):
     avatar_key: str = Field(min_length=1, max_length=100)
     relationship_goal: Literal["friends", "local", "emotional", "romance"]
     relationship_mode: Literal["gentle", "resonance", "growth", "spark", "explore"]
-    interests: list[str] = Field(min_length=3, max_length=10)
+    interests: list[str] = Field(default_factory=list, max_length=10)
     visibility: dict[str, bool] = Field(default_factory=dict)
 
 

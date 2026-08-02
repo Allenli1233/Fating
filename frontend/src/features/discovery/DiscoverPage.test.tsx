@@ -18,7 +18,7 @@ describe('DiscoverPage', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({
         match_id: 'match-1', candidate_id: 'candidate-1', anonymous_avatar_key: 'orbit',
         viewer_day_master: '甲木', candidate_day_master: '丙火', relationship_type: '相生',
-        directional_relation: '木生火', keywords: ['彼此推动', '灵感共振', '保持边界'],
+        directional_relation: 'i_generate', keywords: ['彼此推动', '灵感共振', '保持边界'],
         reason: '你们的能量容易形成自然的推动感。', icebreaker: '最近什么事情让你觉得很有能量？',
         remaining_daily_opportunities: 9,
       }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
@@ -31,7 +31,7 @@ describe('DiscoverPage', () => {
     render(<RouterProvider router={createAppRouter(['/discover'])} />)
 
     expect(await screen.findByRole('heading', { name: '今日推荐' })).toBeInTheDocument()
-    expect(await screen.findByText('木生火')).toBeInTheDocument()
+    expect(await screen.findByText('你滋养TA')).toBeInTheDocument()
     expect(screen.getByText('你们的能量容易形成自然的推动感。')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '开始匿名聊天' }))
 

@@ -4,8 +4,26 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { ReactNode } from 'react'
 
 import { AppShell } from '../../components/AppShell'
+import { CityPicker } from '../../components/CityPicker'
+import { cities } from '../birth/cities'
 import { ApiError } from '../../lib/api'
 import { updateProfile, type ProfileUpdatePayload } from './api'
+
+const cityOptions = cities.map((city) => ({ value: city.name, label: city.name }))
+
+/** 根据出生日期推算年龄（夹到后端要求的 18–80）；缺失出生日期时回退 26。 */
+function deriveAge(birthDate: string): number {
+  if (!birthDate) return 26
+  const born = new Date(birthDate)
+  if (Number.isNaN(born.getTime())) return 26
+  const now = new Date()
+  let age = now.getFullYear() - born.getFullYear()
+  const monthDiff = now.getMonth() - born.getMonth()
+  if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < born.getDate())) {
+    age -= 1
+  }
+  return Math.min(80, Math.max(18, age))
+}
 
 const heartIcon = (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
@@ -41,7 +59,8 @@ const modeOptions: Array<{
 export function ProfilePreferencesPage() {
   const navigate = useNavigate()
   const [nickname, setNickname] = useState('体验者')
-  const [age, setAge] = useState(26)
+  // 年龄由出生页收集的出生日期自动推算，不再让用户重复填写
+  const age = deriveAge(sessionStorage.getItem('fating:birth-date') ?? '')
   const [city, setCity] = useState('成都市')
   const [interests, setInterests] = useState<string[]>([])
   const [goal, setGoal] = useState<ProfileUpdatePayload['relationship_goal']>('friends')
@@ -62,11 +81,6 @@ export function ProfilePreferencesPage() {
       setError('体验身份已失效，请返回重新生成命盘')
       return
     }
-    if (interests.length < 3) {
-      setError('请至少选择 3 个兴趣')
-      return
-    }
-
     setError('')
     setIsSubmitting(true)
     try {
@@ -114,30 +128,16 @@ export function ProfilePreferencesPage() {
               <span>昵称</span>
               <input value={nickname} onChange={(event) => setNickname(event.target.value)} minLength={2} required />
             </label>
-            <label className="form-field profile-age">
+            <div className="form-field profile-age">
               <span>年龄</span>
-              <input
-                type="number"
-                value={age}
-                min={18}
-                max={80}
-                onChange={(event) => setAge(Number(event.target.value))}
-                required
-              />
-            </label>
+              <output className="profile-age__value" title="根据出生日期自动计算">{age}</output>
+            </div>
           </div>
 
-          <label className="form-field">
-            <span>所在城市</span>
-            <select value={city} onChange={(event) => setCity(event.target.value)}>
-              {['成都市', '北京市', '上海市', '广州市', '深圳市', '杭州市', '南京市', '武汉市'].map((item) => (
-                <option key={item} value={item}>{item}</option>
-              ))}
-            </select>
-          </label>
+          <CityPicker label="所在城市" value={city} options={cityOptions} onChange={setCity} />
 
           <fieldset className="form-fieldset">
-            <legend>兴趣标签 <small>至少选择 3 个</small></legend>
+            <legend>兴趣标签 <small>选填，想选几个都行</small></legend>
             <div className="tag-grid">
               {interestOptions.map((interest) => (
                 <label className="tag-option" key={interest}>
