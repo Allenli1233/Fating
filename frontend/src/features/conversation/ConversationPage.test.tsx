@@ -19,9 +19,9 @@ it('sends messages and opens reveal when the profile unlocks', async () => {
   const user = userEvent.setup()
   render(<RouterProvider router={createAppRouter(['/conversations/c1'])} />)
   await user.type(screen.getByLabelText('输入消息'), '最近一次惊喜是遇见很好的天气')
-  await user.click(screen.getByRole('button', { name: '发送' }))
+  await user.click(screen.getByRole('button', { name: '发送消息' }))
   expect(await screen.findByText('我也很喜欢这种感觉。')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '揭晓彼此' })).toHaveAttribute('href', '/matches/m1/reveal')
+  expect(screen.getByRole('link', { name: /查看对方资料/ })).toHaveAttribute('href', '/matches/m1/reveal')
   // 发消息不再携带 sender_id，身份改由 Authorization 决定
   const sent = fetchSpy.mock.calls[0]?.[1] as RequestInit
   const sentBody = JSON.parse(String(sent.body))

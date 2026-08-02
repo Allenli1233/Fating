@@ -1,78 +1,102 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AppShell } from '../../components/AppShell'
+import { Icon } from '../../components/Icon'
 import { TOKEN_STORAGE_KEY } from '../../lib/api'
-import { continueMatch } from '../moderation/api'
-import { SafetyMenu } from '../moderation/SafetyMenu'
+import {
+  peerProfiles,
+  relationshipModes,
+  selfElement,
+  type ElementName,
+} from '../shared/relationshipData'
 import { acceptDemoSynastry, requestSynastry } from './api'
 
+const ELEMENTS: ElementName[] = ['木', '火', '土', '金', '水']
+
 export function RevealPage() {
-  const { matchId = '' } = useParams(); const navigate = useNavigate()
+  const { matchId = '' } = useParams()
+  const navigate = useNavigate()
+
+  // 数据流保持不变：解锁资料 / 推荐 / 会话 均从 sessionStorage 读取
   const profile = JSON.parse(sessionStorage.getItem('fating:reveal-profile') || '{}')
   const recommendation = JSON.parse(sessionStorage.getItem('fating:recommendation') || '{}')
   const conversation = JSON.parse(sessionStorage.getItem('fating:conversation') || '{}')
-  const [busy, setBusy] = useState(false); const [error, setError] = useState('')
-  const [continuing, setContinuing] = useState(false); const [continued, setContinued] = useState(false)
 
-  async function keepInTouch() {
-    if (!sessionStorage.getItem(TOKEN_STORAGE_KEY)) return
-    setContinuing(true); setError('')
-    try {
-      await continueMatch(matchId)
-      setContinued(true)
-    } catch { setError('继续认识失败，请重试') } finally { setContinuing(false) }
-  }
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
+  // 「查看关系报告」：发起合盘请求 + demo 同意，然后跳到关系报告路由
   async function createReport() {
     // 发起方身份由令牌决定；仅校验会话是否仍有效
     if (!sessionStorage.getItem(TOKEN_STORAGE_KEY)) return
-    setBusy(true); setError('')
+    setBusy(true)
+    setError('')
     try {
       const request = await requestSynastry(matchId)
-      await acceptDemoSynastry(request.request_id, recommendation.candidate_id)
+      await acceptDemoSynastry(request.request_id, String(recommendation.candidate_id || ''))
       navigate(`/matches/${matchId}/report`)
-    } catch { setError('合盘邀请暂时失败，请重试'); setBusy(false) }
+    } catch {
+      setError('合盘邀请暂时失败，请重试')
+      setBusy(false)
+    }
   }
 
-  const nickname = String(profile.nickname || '同频旅人')
-  const candidateElement = String(recommendation.candidate_day_master || '').slice(-1) || '缘'
-  const interests: string[] = Array.isArray(profile.interests) ? profile.interests : []
-  const viewerMaster = String(recommendation.viewer_day_master || '你')
+  // 真实值优先：昵称 / 城市 / 兴趣 来自后端 unlocked_profile
+  const viewerMaster = String(recommendation.viewer_day_master || `戊${selfElement}`)
   const candidateMaster = String(recommendation.candidate_day_master || '对方')
-  const relationLabel = [recommendation.relationship_type, recommendation.directional_relation]
-    .filter(Boolean).join(' · ') || '同频关系'
+  const candidateElement = (candidateMaster.slice(-1) || '木') as string
+  const peerElement: ElementName = ELEMENTS.includes(candidateElement as ElementName)
+    ? (candidateElement as ElementName)
+    : '木'
+  // 后端不提供的丰富视觉字段（mbti/bio/recent/want/契合度）按对方五行取
+  const peer = peerProfiles[peerElement]
+  const mode = relationshipModes.find((item) => item.other === peerElement) ?? relationshipModes[0]
+
+  const nickname = String(profile.nickname || candidateMaster)
+  const city = String(profile.city || '城市暂未公开')
+  const interests: string[] = Array.isArray(profile.interests) ? profile.interests : []
+  const chips = interests.length > 0 ? interests : peer.chips
+  const relationLabel = `${String(recommendation.relationship_type || mode.relation)} · ${mode.flow}`
+  const conversationHref = `/conversations/${conversation.id || ''}`
 
   return (
     <AppShell>
-      <main className="reveal-screen">
-        <header className="reveal-topline">
-          <Link className="icon-button" to={`/conversations/${conversation.id || ''}`} aria-label="返回聊天">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      <section className="screen profile-card profile-screen scroll">
+        <div className="topline">
+          <Link className="icon-button" to={conversationHref} aria-label="返回聊天">
+            <Icon name="back" />
           </Link>
-          <span className="section-kicker">IDENTITY REVEAL · 缘分揭晓</span>
-          <span aria-hidden="true" style={{ width: '2.75rem' }} />
-        </header>
-
-        <div className="reveal-heading">
-          <h1>资料已解锁</h1>
-          <p>聊出来的默契，让你们看见了彼此</p>
+          <span />
+          <button className="icon-button" type="button" aria-label="分享">
+            <Icon name="share" />
+          </button>
         </div>
 
-        <div className="reveal-avatar">
-          <span className="reveal-avatar__inner">{nickname.slice(0, 1)}</span>
-          <span className="reveal-avatar__badge" aria-label={`对方五行属性 ${candidateElement}`}>{candidateElement}</span>
+        <h2>资料已解锁</h2>
+        <p className="subtle">聊出来的默契，让你们看见了彼此</p>
+
+        <div className="avatar-shell">
+          <span className="avatar-clip">
+            <img className="avatar" src="/assets/profile-new.png" alt={`${nickname}头像`} />
+          </span>
+          <span className="element-badge" aria-label={`对方五行属性：${peerElement}`}>
+            {peerElement}
+          </span>
         </div>
 
-        <h2 className="reveal-name">{nickname}</h2>
-        <div className="reveal-meta">{String(profile.city || '城市暂未公开')} · 日主{candidateMaster}</div>
+        <h1>{nickname}</h1>
+        <div className="profile-meta">
+          ♀ &nbsp; 24 &nbsp;·&nbsp; {city} &nbsp;·&nbsp; 日主{candidateMaster}
+        </div>
 
-        {interests.length > 0 && (
-          <div className="chips">
-            {interests.map((item) => <span className="pill" key={item}>{item}</span>)}
-          </div>
-        )}
+        <div className="chips">
+          <span className="pill accent">{peer.mbti}</span>
+          {chips.map((chip) => (
+            <span className="pill" key={chip}>{chip}</span>
+          ))}
+        </div>
 
-        <section className="fit-card" aria-label="你们的契合">
+        <section className="fit-card" aria-label="你们的契合度">
           <div className="fit-pair">
             <b>{viewerMaster}</b>
             <i />
@@ -80,24 +104,45 @@ export function RevealPage() {
             <i />
             <b>{candidateMaster}</b>
           </div>
-          <p>你们已经用真诚的对话完成了第一次相遇，接下来可以共同解锁更深的关系洞察。</p>
+          <div className="fit-score">
+            <strong>{mode.score}%</strong>
+            <span>{mode.scoreLabel}</span>
+          </div>
+          <p>{mode.scoreSummary}</p>
         </section>
 
-        <p className="reveal-copy">双方同意后，我们会基于两份命盘结构生成合盘报告——你的原始出生信息不会向对方展示。</p>
+        <div className="bio">
+          <h3>关于她</h3>
+          {/* bio 含 <br>，原型用 innerHTML 渲染 */}
+          <p dangerouslySetInnerHTML={{ __html: peer.bio }} />
+        </div>
+
+        <div className="profile-facts">
+          <div><span>最近在</span><strong>{peer.recent}</strong></div>
+          <div><span>希望遇到</span><strong>{peer.want}</strong></div>
+          <div><span>相处节奏</span><strong>{mode.pace} · {mode.reminder}</strong></div>
+        </div>
 
         {error && <p className="form-error" role="alert">{error}</p>}
 
-        <div className="reveal-footer">
-          <button className="action" type="button" disabled={busy} onClick={() => void createReport()}>
-            {busy ? '正在获得对方同意…' : '双方同意，生成合盘报告'}
+        <div className="profile-actions">
+          <button
+            className="action secondary"
+            type="button"
+            onClick={() => navigate(conversationHref)}
+          >
+            返回聊天
           </button>
-          <button className="action secondary" type="button" disabled={continuing || continued} onClick={() => void keepInTouch()}>
-            {continued ? '已加入联系人' : continuing ? '正在添加…' : '继续认识，加为联系人'}
+          <button
+            className="action"
+            type="button"
+            disabled={busy}
+            onClick={() => void createReport()}
+          >
+            {busy ? '正在生成…' : '查看关系报告'}
           </button>
-          <Link className="text-link" to={`/conversations/${conversation.id || ''}`}>继续聊天</Link>
-          <SafetyMenu matchId={matchId} otherUserId={String(recommendation.candidate_id || '')} />
         </div>
-      </main>
+      </section>
     </AppShell>
   )
 }

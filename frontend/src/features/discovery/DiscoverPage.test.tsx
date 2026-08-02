@@ -33,9 +33,9 @@ describe('DiscoverPage', () => {
     expect(await screen.findByRole('heading', { name: '今日推荐' })).toBeInTheDocument()
     expect(await screen.findByText('你滋养TA')).toBeInTheDocument()
     expect(screen.getByText('你们的能量容易形成自然的推动感。')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: '开始匿名聊天' }))
+    await user.click(screen.getByRole('button', { name: '开始聊天' }))
 
-    expect(await screen.findByRole('heading', { name: '默契聊天' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '匿名聊天室' })).toBeInTheDocument()
     // 推荐请求不再携带 user_id 查询参数，身份改由 Authorization 决定
     expect(fetchSpy.mock.calls[0]?.[0]).toBe('http://127.0.0.1:8000/api/recommendations/next')
     expect(new Headers((fetchSpy.mock.calls[0]?.[1] as RequestInit).headers).get('Authorization')).toBe('Bearer guest-token')

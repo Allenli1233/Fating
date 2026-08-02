@@ -1,62 +1,95 @@
-import { type FormEvent, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import { AppShell } from '../../components/AppShell'
-import { CityPicker } from '../../components/CityPicker'
+import { Icon } from '../../components/Icon'
 import { ApiError, TOKEN_STORAGE_KEY } from '../../lib/api'
 import { createBirthProfile, createGuestSession } from './api'
 import { cities } from './cities'
 import type { TimePeriod } from './types'
 
-const cityOptions = cities.map((city) => ({ value: city.id, label: city.name }))
+type PickerType = 'date' | 'time' | 'city'
 
-const timeOptions: Array<{ value: TimePeriod; label: string; hint: string }> = [
-  { value: 'exact', label: '准确时间', hint: '知道具体几点' },
-  { value: 'morning', label: '上午', hint: '06:00–11:59' },
-  { value: 'afternoon', label: '下午', hint: '12:00–17:59' },
-  { value: 'unknown', label: '不清楚', hint: '系统稳定估算' },
-]
-
-const CalendarIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="16" rx="3" />
-    <path d="M8 3v4m8-4v4M3 10h18" />
-  </svg>
-)
-const ClockIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 2" />
-  </svg>
-)
-const UserIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c.5-5 3.2-7 8-7s7.5 2 8 7" />
-  </svg>
-)
+const formatDateForDisplay = (value: string) => (value ? value.replaceAll('-', '/') : '请选择日期')
 
 export function BirthPage() {
   const navigate = useNavigate()
-  const [birthDate, setBirthDate] = useState('')
-  const [exactTime, setExactTime] = useState('12:00')
-  const [timePeriod, setTimePeriod] = useState<TimePeriod>('exact')
+
+  // 表单真实状态（数据流不变：提交时转成后端字段）
+  const [birthDate, setBirthDate] = useState('1998-05-20')
+  const [birthTime, setBirthTime] = useState('14:30')
+  const [unknownTime, setUnknownTime] = useState(false)
   const [cityId, setCityId] = useState('beijing')
-  const [gender, setGender] = useState('female')
+  const [gender, setGender] = useState<'男' | '女'>('男')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // 弹层状态
+  const [activePicker, setActivePicker] = useState<PickerType | null>(null)
+  const [draftDate, setDraftDate] = useState(birthDate)
+  const [draftTime, setDraftTime] = useState(birthTime)
+  const [draftUnknown, setDraftUnknown] = useState(unknownTime)
+  const [cityQuery, setCityQuery] = useState('')
+
+  const selectedCity = cities.find((item) => item.id === cityId)
+  const cityName = selectedCity?.name ?? '请选择城市'
+
+  const filteredCities = useMemo(() => {
+    const keyword = cityQuery.trim()
+    return keyword ? cities.filter((item) => item.name.includes(keyword)) : cities
+  }, [cityQuery])
+
+  function openPicker(type: PickerType) {
+    if (type === 'date') setDraftDate(birthDate)
+    if (type === 'time') {
+      setDraftTime(birthTime)
+      setDraftUnknown(unknownTime)
+    }
+    if (type === 'city') setCityQuery('')
+    setActivePicker(type)
+  }
+
+  function closePicker() {
+    setActivePicker(null)
+  }
+
+  function saveDate() {
+    if (draftDate) setBirthDate(draftDate)
+    closePicker()
+  }
+
+  function saveTime() {
+    setUnknownTime(draftUnknown)
+    if (!draftUnknown && draftTime) setBirthTime(draftTime)
+    closePicker()
+  }
+
+  function commitCity(id: string) {
+    setCityId(id)
+    setCityQuery('')
+    closePicker()
+  }
+
+  function handleCitySubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const keyword = cityQuery.trim()
+    if (!keyword) {
+      closePicker()
+      return
+    }
+    const exact = cities.find((item) => item.name === keyword)
+    const next = exact ?? filteredCities[0]
+    if (next) commitCity(next.id)
+  }
+
+  async function handleSubmit() {
     setError('')
 
     if (!birthDate) {
       setError('请选择出生日期')
       return
     }
-
-    const city = cities.find((item) => item.id === cityId)
-    if (!city) {
+    if (!selectedCity) {
       setError('请选择出生城市')
       return
     }
@@ -67,14 +100,15 @@ export function BirthPage() {
       const guest = await createGuestSession()
       sessionStorage.setItem(TOKEN_STORAGE_KEY, guest.token)
       sessionStorage.setItem('fating:user-id', guest.user_id)
+      const timePeriod: TimePeriod = unknownTime ? 'unknown' : 'exact'
       const chart = await createBirthProfile({
         birth_date: birthDate,
-        exact_time: timePeriod === 'exact' ? exactTime : null,
+        exact_time: unknownTime ? null : birthTime,
         time_period: timePeriod,
-        city: city.name,
-        latitude: city.latitude,
-        longitude: city.longitude,
-        gender,
+        city: selectedCity.name,
+        latitude: selectedCity.latitude,
+        longitude: selectedCity.longitude,
+        gender: gender === '女' ? 'female' : 'male',
       })
       // 保存出生日期，供后续"关系偏好"页自动推算年龄，避免重复填写
       sessionStorage.setItem('fating:birth-date', birthDate)
@@ -87,120 +121,237 @@ export function BirthPage() {
     }
   }
 
+  const cityCountText = cityQuery.trim() ? `${filteredCities.length} 个匹配` : ''
+  const showCityEmpty = Boolean(cityQuery.trim()) && filteredCities.length === 0
+  const citySaveLabel = cityQuery.trim() ? `使用“${cityQuery.trim()}”` : '使用此城市'
+
   return (
     <AppShell>
-      <main className="birth-page">
-        <header className="flow-header">
-          <Link className="back-link" to="/" aria-label="返回首页">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-          </Link>
-          <div className="flow-progress" aria-label="步骤 1，共 3 步">
-            <span className="flow-progress__active" />
-            <span />
-            <span />
+      <section className="screen birth-form-screen">
+        <div className="topline">
+          <button className="icon-button" type="button" aria-label="返回" onClick={() => navigate('/')}>
+            <Icon name="back" />
+          </button>
+          <span />
+        </div>
+        <h1 className="page-title">输入出生信息</h1>
+        <p className="page-sub subtle">用于计算八字五行</p>
+
+        <div className="fields">
+          <button
+            className="field field-button"
+            type="button"
+            data-picker="date"
+            aria-label={`选择出生日期，当前 ${birthDate}`}
+            onClick={() => openPicker('date')}
+          >
+            <Icon name="calendar" />
+            <div>
+              <span>出生日期</span>
+              <strong>{birthDate}</strong>
+            </div>
+            <b className="chev">›</b>
+          </button>
+
+          <button
+            className="field field-button field-time"
+            type="button"
+            data-picker="time"
+            aria-label={`选择出生时间，当前 ${unknownTime ? '不确定' : birthTime}`}
+            onClick={() => openPicker('time')}
+          >
+            <Icon name="clock" />
+            <div>
+              <span>出生时间</span>
+              <strong>{unknownTime ? '时间未知' : birthTime}</strong>
+            </div>
+            <span className={`pill unknown-toggle${unknownTime ? ' selected' : ''}`}>
+              {unknownTime ? '已设为未知' : '不确定时间'}
+            </span>
+          </button>
+
+          <button
+            className="field field-button"
+            type="button"
+            data-picker="city"
+            aria-label={`选择出生城市，当前 ${cityName}`}
+            onClick={() => openPicker('city')}
+          >
+            <Icon name="pin" />
+            <div>
+              <span>出生城市</span>
+              <strong>{cityName}</strong>
+            </div>
+            <b className="chev">›</b>
+          </button>
+
+          <div className="field gender-field">
+            <Icon name="user" />
+            <div>
+              <span id="genderLabel">性别</span>
+              <div className="gender" role="radiogroup" aria-labelledby="genderLabel">
+                {(['男', '女'] as const).map((value) => (
+                  <button
+                    key={value}
+                    className={`gender-choice${gender === value ? ' selected' : ''}`}
+                    type="button"
+                    role="radio"
+                    aria-checked={gender === value}
+                    data-gender={value}
+                    onClick={() => setGender(value)}
+                  >
+                    <i className="gender-indicator" aria-hidden="true" />
+                    <b>{value}</b>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-          <span className="flow-step">01 / 03</span>
-        </header>
+        </div>
 
-        <section className="birth-intro">
-          <span className="section-kicker">建立你的五行坐标</span>
-          <h1 aria-label="出生信息">输入出生信息</h1>
-          <p>用于计算真太阳时与四柱命盘，信息不会出现在公开资料中。</p>
-        </section>
+        <div className="picker-overlay" id="pickerOverlay" hidden={!activePicker} onClick={(event) => {
+          if (event.target === event.currentTarget) closePicker()
+        }}>
+          <section className="picker-sheet" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+            <div id="pickerContent">
+              {activePicker === 'date' && (
+                <>
+                  <div className="picker-head">
+                    <h2 id="pickerTitle">选择出生日期</h2>
+                    <button type="button" data-picker-close onClick={closePicker}>
+                      取消
+                    </button>
+                  </div>
+                  <label className="picker-date-shell">
+                    <input
+                      type="date"
+                      value={draftDate}
+                      min="1940-01-01"
+                      max="2026-08-01"
+                      aria-label="出生日期"
+                      autoFocus
+                      onChange={(event) => setDraftDate(event.target.value)}
+                    />
+                    <span>{formatDateForDisplay(draftDate)}</span>
+                    <Icon name="calendar" />
+                  </label>
+                  <button className="action picker-save" type="button" onClick={saveDate}>
+                    确定
+                  </button>
+                </>
+              )}
 
-        <form className="birth-form" onSubmit={handleSubmit}>
-          <label className="field-card">
-            <span className="field-card__icon" aria-hidden="true">
-              <CalendarIcon />
-            </span>
-            <span className="field-card__body">
-              <span className="field-card__label">出生日期</span>
-              <input
-                type="date"
-                value={birthDate}
-                max={new Date().toISOString().slice(0, 10)}
-                onChange={(event) => setBirthDate(event.target.value)}
-                required
-              />
-            </span>
-          </label>
-
-          <fieldset className="form-fieldset">
-            <legend>时间精度</legend>
-            <div className="time-grid">
-              {timeOptions.map((option) => (
-                <label className="choice-card" key={option.value}>
+              {activePicker === 'time' && (
+                <>
+                  <div className="picker-head">
+                    <h2 id="pickerTitle">选择出生时间</h2>
+                    <button type="button" data-picker-close onClick={closePicker}>
+                      取消
+                    </button>
+                  </div>
                   <input
-                    type="radio"
-                    name="time-period"
-                    value={option.value}
-                    checked={timePeriod === option.value}
-                    onChange={() => setTimePeriod(option.value)}
+                    className="picker-input"
+                    type="time"
+                    value={draftTime}
+                    step={300}
+                    aria-label="出生时间"
+                    disabled={draftUnknown}
+                    autoFocus
+                    onChange={(event) => setDraftTime(event.target.value)}
                   />
-                  <span className="choice-card__copy">
-                    <strong>{option.label}</strong>
-                    <small>{option.hint}</small>
-                  </span>
-                </label>
-              ))}
+                  <button
+                    className={`time-unknown-option${draftUnknown ? ' selected' : ''}`}
+                    type="button"
+                    aria-pressed={draftUnknown}
+                    onClick={() => setDraftUnknown((prev) => !prev)}
+                  >
+                    <span>
+                      <strong>不确定出生时间</strong>
+                      <small>不知道准确时间时可以选择此项</small>
+                    </span>
+                    <i aria-hidden="true" />
+                  </button>
+                  <button className="action picker-save" type="button" onClick={saveTime}>
+                    确定
+                  </button>
+                </>
+              )}
+
+              {activePicker === 'city' && (
+                <>
+                  <div className="picker-head">
+                    <h2 id="pickerTitle">选择出生城市</h2>
+                    <button type="button" data-picker-close onClick={closePicker}>
+                      取消
+                    </button>
+                  </div>
+                  <form className="city-picker" onSubmit={handleCitySubmit}>
+                    <label className="city-search">
+                      <Icon name="search" />
+                      <input
+                        type="search"
+                        value={cityQuery}
+                        placeholder="搜索城市名称"
+                        maxLength={48}
+                        autoComplete="address-level2"
+                        aria-label="搜索城市"
+                        aria-describedby="cityHint"
+                        autoFocus
+                        onChange={(event) => setCityQuery(event.target.value)}
+                      />
+                    </label>
+                    <p className="city-hint" id="cityHint">
+                      当前：{cityName} · 支持搜索国内主要城市
+                    </p>
+                    <div className="city-section-head">
+                      <span>常用城市</span>
+                      <span aria-live="polite">{cityCountText}</span>
+                    </div>
+                    <div className="city-results">
+                      <div className="city-grid">
+                        {filteredCities.map((city) => (
+                          <button
+                            key={city.id}
+                            type="button"
+                            role="option"
+                            aria-selected={city.id === cityId}
+                            className={`city-option${city.id === cityId ? ' selected' : ''}`}
+                            onClick={() => commitCity(city.id)}
+                          >
+                            {city.name}
+                          </button>
+                        ))}
+                      </div>
+                      <p className="city-empty" hidden={!showCityEmpty}>
+                        没有匹配的城市，换个关键词试试
+                      </p>
+                    </div>
+                    <button
+                      className="action picker-save city-save"
+                      type="submit"
+                      disabled={showCityEmpty}
+                    >
+                      {showCityEmpty ? '未找到城市' : citySaveLabel}
+                    </button>
+                  </form>
+                </>
+              )}
             </div>
-          </fieldset>
+          </section>
+        </div>
 
-          {timePeriod === 'exact' && (
-            <label className="field-card">
-              <span className="field-card__icon" aria-hidden="true">
-                <ClockIcon />
-              </span>
-              <span className="field-card__body">
-                <span className="field-card__label">出生时间</span>
-                <input type="time" value={exactTime} onChange={(event) => setExactTime(event.target.value)} required />
-              </span>
-            </label>
-          )}
-
-          <CityPicker label="出生城市" value={cityId} options={cityOptions} onChange={setCityId} />
-
-          <fieldset className="form-fieldset gender-fieldset">
-            <legend>
-              <span className="field-card__icon field-card__icon--inline" aria-hidden="true">
-                <UserIcon />
-              </span>
-              性别
-            </legend>
-            <div className="gender-grid">
-              {[
-                ['female', '女'],
-                ['male', '男'],
-              ].map(([value, label]) => (
-                <label className="gender-option" key={value}>
-                  <input
-                    type="radio"
-                    name="gender"
-                    value={value}
-                    checked={gender === value}
-                    onChange={() => setGender(value)}
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
+        <div className="form-actions">
           {error && (
             <p className="form-error" role="alert">
               {error}
             </p>
           )}
-
-          <button className="submit-button" type="submit" disabled={isSubmitting}>
+          <button className="action" type="button" onClick={handleSubmit} disabled={isSubmitting}>
             {isSubmitting ? '正在推演命盘…' : '生成我的五行人格卡'}
-            {!isSubmitting && <span aria-hidden="true">→</span>}
           </button>
-          <p className="birth-privacy">我们不会向其他用户公开你的出生信息</p>
-        </form>
-      </main>
+          <p className="privacy">我们不会向其他用户公开你的出生信息</p>
+        </div>
+      </section>
     </AppShell>
   )
 }

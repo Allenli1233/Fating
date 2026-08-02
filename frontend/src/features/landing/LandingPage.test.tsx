@@ -14,6 +14,6 @@ describe('LandingPage', () => {
 
     await user.click(screen.getByRole('link', { name: '开始探索' }))
 
-    expect(await screen.findByRole('heading', { name: '出生信息' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '输入出生信息' })).toBeInTheDocument()
   })
 })
