@@ -11,14 +11,15 @@ afterEach(() => {
 })
 
 describe('ProfilePreferencesPage', () => {
-  it('saves profile and matching preferences before discovery', async () => {
+  it('persists the chosen relationship mode then enters discovery', async () => {
     sessionStorage.setItem('fating:user-id', 'viewer-1')
     sessionStorage.setItem('fating:token', 'guest-token')
+    sessionStorage.setItem('fating:birth-date', '1998-05-20')
     const fetchSpy = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
           user_id: 'viewer-1',
-          nickname: '星野',
+          nickname: '体验者',
           completion_score: 60,
           points_balance: 5,
         }),
@@ -29,19 +30,20 @@ describe('ProfilePreferencesPage', () => {
     const user = userEvent.setup()
     render(<RouterProvider router={createAppRouter(['/preferences'])} />)
 
-    await user.clear(screen.getByLabelText('昵称'))
-    await user.type(screen.getByLabelText('昵称'), '星野')
-    await user.click(screen.getByRole('button', { name: '所在城市' }))
-    await user.click(screen.getByRole('option', { name: '上海市' }))
-    await user.click(screen.getByRole('checkbox', { name: '电影' }))
-    await user.click(screen.getByRole('checkbox', { name: '徒步' }))
-    await user.click(screen.getByRole('checkbox', { name: '咖啡' }))
-    await user.click(screen.getByRole('radio', { name: '谈恋爱' }))
-    await user.click(screen.getByRole('radio', { name: '同频共鸣' }))
-    await user.click(screen.getByRole('button', { name: '保存并查看推荐' }))
+    expect(screen.getByRole('heading', { name: '选择相处模式' })).toBeInTheDocument()
+
+    // 选中某个相处模式即持久化并进入今日推荐（复刻原型 screen3）
+    await user.click(screen.getByRole('button', { name: '同频共鸣，偏好同类共鸣，节奏接近' }))
 
     expect(await screen.findByRole('heading', { name: '今日推荐' })).toBeInTheDocument()
-    expect(fetchSpy).toHaveBeenCalledTimes(2)
     expect(fetchSpy.mock.calls[0]?.[0]).toBe('http://127.0.0.1:8000/api/profile/viewer-1')
+
+    const requestInit = fetchSpy.mock.calls[0]?.[1] as RequestInit | undefined
+    expect(requestInit?.method).toBe('PUT')
+    const requestBody = JSON.parse(String(requestInit?.body))
+    expect(requestBody.relationship_mode).toBe('resonance')
+    expect(requestBody.nickname).toBe('体验者')
+    expect(requestBody.relationship_goal).toBe('friends')
+    expect(requestBody.interests).toEqual([])
   })
 })
